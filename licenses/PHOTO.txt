@@ -1,0 +1,11 @@
+{
+  "title": "Intel Pentium Pro · բացված պատյան",
+  "originalTitle": "CPU Pentium Pro.jpg",
+  "author": "Klaus Eifert",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:CPU_Pentium_Pro.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:CPU_Pentium_Pro.jpg",
+  "change": "Կադրված է և փոխարկված WebP ձևաչափի։",
+  "alt": "Intel Pentium Pro-ի բացված պատյանը․ ձախում պրոցեսորի բյուրեղն է, աջում՝ L2 քեշը։"
+}

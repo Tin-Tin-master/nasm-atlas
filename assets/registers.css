@@ -1,0 +1,62 @@
+.rg-atlas {
+  --rg-mono: "IBM Plex Mono", "DejaVu Sans Mono", ui-monospace, monospace;
+  --rg-tint: color-mix(in srgb, var(--accent, #97512e) 9%, var(--surface, #fff));
+  color: var(--ink, #27241e);
+  min-width: 0;
+  inline-size: 100%;
+  line-height: 1.65;
+}
+.rg-atlas *, .rg-atlas *::before, .rg-atlas *::after {box-sizing: border-box}
+.rg-atlas h1, .rg-atlas h2, .rg-atlas h3, .rg-atlas p {margin: 0}
+.rg-atlas .rg-title {margin-bottom: 1.65rem}
+.rg-title h1 {font-size: clamp(1.85rem, 4vw, 2.65rem); line-height: 1.25; letter-spacing: -.035em}
+.rg-title p, .rg-atlas .rg-purpose {margin-top: .5rem; color: var(--muted, #645f54); max-width: 78ch}
+.rg-atlas h2 {font-size: 1.15rem; line-height: 1.45}
+.rg-atlas h3 {font-size: .93rem; line-height: 1.6; margin: 1.2rem 0 .5rem}
+.rg-atlas .rg-panel {background: var(--surface, #fff); border: 1px solid var(--line, #dad5ca); border-radius: 12px; padding: clamp(1rem, 3vw, 1.6rem); margin-bottom: 1rem}
+.rg-atlas button {font-family: inherit; cursor: pointer}
+.rg-atlas button:focus-visible, .rg-atlas input:focus-visible, .rg-atlas summary:focus-visible {outline: 2px solid var(--accent, #97512e); outline-offset: 3px}
+.rg-picker {display: grid; grid-template-columns: repeat(8, minmax(0,1fr)); gap: .45rem; margin-top: .9rem}
+.rg-picker button, .rg-aliases button {border: 1px solid var(--line, #d4cfc4); background: var(--paper, #fcfaf5); color: var(--ink, #27241e); border-radius: 6px; padding: .48rem .3rem; min-height: 40px}
+.rg-picker button {font: 600 .87rem/1.4 var(--rg-mono)}
+.rg-picker button:hover, .rg-aliases button:hover {border-color: var(--accent, #97512e)}
+.rg-picker button[aria-pressed="true"], .rg-aliases button[aria-pressed="true"] {background: var(--rg-tint); border-color: var(--accent, #97512e); color: var(--ink, #27241e); box-shadow: inset 0 -2px var(--accent, #97512e)}
+.rg-reg-title {display: flex; align-items: baseline; flex-wrap: wrap; gap: .3rem .8rem}
+.rg-reg-title h2 {font: 600 1.6rem/1.25 var(--rg-mono)}
+.rg-role {font-size: .9rem; font-weight: 600}
+.rg-atlas .rg-purpose {font-size: .94rem}
+.rg-bytegrid {display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:.35rem}
+.rg-byte {border: 1px solid var(--line, #d4cfc4); border-radius:6px; min-width:0; padding:.37rem .15rem .5rem; text-align:center; background:var(--paper, #fcfaf5)}
+.rg-byte small, .rg-byte b {display:block; font-family:var(--rg-mono)}
+.rg-byte small {font-size:clamp(.55rem,1.7vw,.72rem); color:var(--muted, #645f54)}
+.rg-byte b {font-size:clamp(.95rem,2.7vw,1.4rem); line-height:1.45; font-weight:600}
+.rg-byte.rg-selected {border-color:var(--accent, #97512e); background:var(--rg-tint)}
+.rg-byte.rg-changed b {text-decoration:underline; text-underline-offset:.18em}
+.rg-aliases {display:flex; flex-wrap:wrap; gap:.4rem; margin:1rem 0}
+.rg-aliases button {padding:.22rem .66rem; display:flex; gap:.25rem; align-items:baseline}
+.rg-aliases b {font:600 .84rem var(--rg-mono)}
+.rg-aliases small {font-size:.69rem; color:var(--muted, #645f54)}
+.rg-results {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr)); gap:.7rem; padding:.85rem 0; border-block:1px solid var(--line, #dad5ca)}
+.rg-results span, .rg-results output {display:block}
+.rg-results span, .rg-edit label span {font-size:.78rem; color:var(--muted, #645f54)}
+.rg-results output {font: .93rem/1.55 var(--rg-mono); overflow-wrap:anywhere}
+.rg-edit {margin-top:1rem}
+.rg-edit label {font-size:.87rem; font-weight:600}
+.rg-edit label span {font-weight:400}
+.rg-edit-line {display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; margin:.4rem 0}
+.rg-mov {font: 600 .92rem var(--rg-mono)}
+.rg-edit input {flex:1 1 9rem; max-width:22ch; min-width:5rem; background:var(--paper,#fcfaf5); color:var(--ink,#27241e); border:1px solid var(--line,#d4cfc4); border-radius:6px; padding:.55rem .65rem; font:.9rem/1.3 var(--rg-mono)}
+.rg-edit input[aria-invalid="true"] {border-color:#a2392a}
+.rg-write {font-weight:600; font-size:.86rem; padding:.55rem .95rem; color:var(--surface,#fff); background:var(--ink,#27241e); border:1px solid var(--ink,#27241e); border-radius:6px}
+.rg-write:hover {filter:brightness(1.17)}
+.rg-atlas .rg-rule {font-size:.84rem; color:var(--muted,#645f54); margin-top:.38rem}
+.rg-atlas .rg-message:not(:empty) {font:.88rem/1.6 var(--rg-mono); margin-top:.4rem; overflow-wrap:anywhere}
+.rg-atlas .rg-message.rg-error {font-family:inherit; color:#a2392a}
+.rg-facts {margin:1.6rem 0 .3rem}
+.rg-facts h2 {margin-bottom:.45rem}
+.rg-facts details {border-bottom:1px solid var(--line,#dad5ca); padding:.35rem 0}
+.rg-facts summary {padding:.45rem .1rem; cursor:pointer; font-size:.93rem; font-weight:600}
+.rg-facts details p {font-size:.9rem; line-height:1.7; margin:.2rem .15rem .65rem; max-width:88ch}
+.rg-facts code {font-family:var(--rg-mono); font-size:.92em}
+@media(max-width:680px){.rg-picker{grid-template-columns:repeat(4,minmax(0,1fr))}.rg-reg-title h2{font-size:1.35rem}.rg-bytegrid{gap:.18rem}.rg-picker button{min-height:42px}.rg-aliases button{min-height:39px}}
+@media(max-width:410px){.rg-atlas .rg-panel{padding:.8rem}.rg-byte{border-radius:3px}.rg-byte small{font-size:.51rem}.rg-bytegrid{gap:2px}.rg-results{grid-template-columns:1fr}.rg-results>div{display:flex;align-items:baseline;justify-content:space-between;gap:.35rem}}
