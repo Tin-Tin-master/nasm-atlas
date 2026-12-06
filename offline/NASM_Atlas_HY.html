@@ -4,6 +4,68 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101d21">
+<script>
+(() => {
+  'use strict';
+  const key = 'nasm-atlas.theme.v1';
+  const modes = new Set(['light', 'dark']);
+  const root = document.documentElement;
+  const system = typeof window.matchMedia === 'function'
+    ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  let preference = null;
+  let button;
+
+  try {
+    const saved = window.localStorage.getItem(key);
+    if (modes.has(saved)) preference = saved;
+  } catch {
+    // file: pages and storage-restricted contexts still have a session theme.
+  }
+
+  function update() {
+    const mode = preference || (system?.matches ? 'dark' : 'light');
+    root.dataset.theme = mode;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = mode === 'dark' ? '#152324' : '#fffefa';
+    if (button) {
+      const dark = mode === 'dark';
+      button.setAttribute('aria-pressed', String(dark));
+      button.title = dark ? 'Միացնել բաց թեման' : 'Միացնել մուգ թեման';
+    }
+  }
+
+  update();
+  if (system?.addEventListener) system.addEventListener('change', update);
+  else if (system?.addListener) system.addListener(update);
+
+  window.addEventListener('storage', event => {
+    if (event.key !== key && event.key !== null) return;
+    preference = modes.has(event.newValue) ? event.newValue : null;
+    update();
+  });
+
+  function mount() {
+    const actions = document.querySelector('.mast-actions');
+    if (!actions || actions.querySelector('.theme-toggle')) return;
+    button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'theme-toggle';
+    button.setAttribute('aria-label', 'Մուգ թեմա');
+    button.innerHTML = '<span class="theme-segment theme-day" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></span><span class="theme-segment theme-night" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M20.6 14.3A8.7 8.7 0 0 1 9.7 3.4a8.8 8.8 0 1 0 10.9 10.9Z"/></svg></span>';
+    button.addEventListener('click', () => {
+      preference = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      update();
+      try { window.localStorage.setItem(key, preference); } catch { /* Keep in memory. */ }
+    });
+    actions.insertBefore(button, actions.querySelector('#menu-button'));
+    update();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, {once: true});
+  else mount();
+})();
+
+</script>
 <title>NASM Atlas · Հայերեն ուսումնական կայք</title>
 <style>
 @font-face{font-family:"Atlas Armenian";font-style:normal;font-weight:400 500;font-display:swap;src:url("data:font/woff;base64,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") format("woff");unicode-range:U+0530-058F,U+2010-2027}
@@ -234,6 +296,14 @@
 .nl-flag i {font-style:normal;font-weight:650;}
 .nl-flag[data-bit="1"] {background:color-mix(in srgb,var(--nl-accent) 12%,var(--nl-light));border-color:color-mix(in srgb,var(--nl-accent) 45%,var(--nl-border));}
 .nl-stack {margin:12px 16px 0;font-size:.76rem;overflow-wrap:anywhere;}
+.nl-console{padding:13px 16px 15px;background:#101d20;color:#e9f1e9;border-top:1px solid #415653;min-width:0}
+.nl-console[hidden],.nl-console [hidden]{display:none!important}
+.nl-console-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.nl-console h3{font:600 .88rem/1.5 var(--sans);color:inherit;margin:0}
+.nl-output-count,.nl-stream>span{font:.72rem/1.5 var(--mono);color:#a8c4b8}
+.nl-stream{margin-top:8px}
+.nl-console pre{min-height:1.55em;max-height:12rem;overflow:auto;background:transparent;border:0;color:inherit;margin:2px 0 0;padding:0;font:.9rem/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
+.nl-stderr>span{color:#f0c594}.nl-output-limit{margin:8px 0 0;color:#f0c594;font-size:.76rem}
 .nl-status {display:flex;gap:8px;align-items:center;min-height:35px;margin-top:8px;padding:4px 2px;font-size:.85rem;color:var(--nl-muted);}
 .nl-dot {height:7px;width:7px;border-radius:50%;background:var(--nl-accent);flex:none;}
 .nl-error .nl-dot {background:#ad3b2e;}
@@ -246,6 +316,156 @@
 .nasm-lab button:focus-visible,.nasm-lab select:focus-visible,.nl-support summary:focus-visible {outline:2px solid var(--nl-accent);outline-offset:2px;}
 @media(max-width:720px){.nl-work{grid-template-columns:minmax(0,1fr);}.nl-state{border-left:0;border-top:1px solid var(--nl-border);}.nl-codebox,.nl-editor{min-height:242px;}.nl-actions button{font-size:.78rem;}.nl-gutter{width:35px;}}
 @media(max-width:380px){.nl-actions{gap:4px;padding:10px;}.nl-actions button{padding:7px;}.nl-panehead{padding:9px 11px;}.nl-editor{font-size:12px!important;}}
+.nl-work{grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);grid-template-areas:"editor cpu" "status status" "lookup lookup";align-items:stretch;border:0;border-radius:0;overflow:visible;background:transparent}
+.nl-editor-pane{grid-area:editor;border:1px solid var(--nl-border);border-radius:10px 0 0 10px;overflow:hidden}
+.nl-help-slot{grid-area:lookup}
+.nl-status{grid-area:status}
+.nl-cpu-slot{grid-area:cpu;min-width:0;overflow:hidden;padding:0;background:var(--nl-light);border:1px solid var(--nl-border);border-left:0;border-radius:0 10px 10px 0}
+.nl-inspect{margin:10px 0 0;border-top:1px solid var(--nl-border);padding:9px 0}
+.nl-inspect summary{cursor:pointer;font-weight:600;font-size:.86rem}
+.nl-inspect .nl-state{border:1px solid var(--nl-border);border-radius:7px;margin:10px 0 0;max-width:650px;background:var(--nl-light)}
+.nl-help-slot{margin-top:7px;min-width:0}
+.nl-help-slot:empty{display:none}
+.nl-actions .nl-play{background:#364c40;color:#edfae8;border:1px solid #78917b}
+.nl-actions .nl-play[aria-pressed="true"]{background:#c7d9b9;color:#1f3222}
+.nl-actions .nl-reset{margin-left:0}
+.nl-without-diagram .nl-work{grid-template-columns:minmax(0,1fr);grid-template-areas:"editor" "status" "lookup"}
+.nl-without-diagram .nl-editor-pane{border-radius:10px}
+@media(max-width:1050px){
+  .nl-work{grid-template-columns:minmax(0,1fr);grid-template-areas:"editor" "lookup" "status" "cpu"}
+  .nl-without-diagram .nl-work{grid-template-areas:"editor" "lookup" "status"}
+  .nl-editor-pane,.nl-cpu-slot{border:1px solid var(--nl-border);border-radius:10px}
+}
+@media(max-width:520px){.nl-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.nl-actions button{min-width:0;white-space:normal}.nl-cpu-slot{overflow:visible}}
+
+.cp-view {
+  --cp-ink:var(--ink,#192b2e);
+  --cp-muted:var(--muted,#526360);
+  --cp-line:var(--line,#c9d2cd);
+  --cp-surface:var(--surface,#fffefa);
+  --cp-paper:var(--paper,#f5f6ef);
+  --cp-read:var(--accent,#12685c);
+  --cp-write:color-mix(in srgb,var(--ink,#192b2e) 46%,#c58235);
+  --cp-chip:color-mix(in srgb,var(--surface,#fffefa) 88%,var(--accent,#12685c));
+  --cp-r-bg:color-mix(in srgb,var(--surface,#fffefa) 88%,var(--accent,#12685c));
+  --cp-w-bg:color-mix(in srgb,var(--surface,#fffefa) 88%,#ce9048);
+  --cp-mono:var(--mono,"DejaVu Sans Mono",monospace);
+  color:var(--cp-ink);min-width:0;position:relative;isolation:isolate;container-type:inline-size;
+  font-family:var(--sans,system-ui,sans-serif);
+}
+.cp-view *,.cp-view *:before,.cp-view *:after{box-sizing:border-box}
+.cp-view [hidden]{display:none!important}
+.cp-view h2,.cp-view h3,.cp-view h4,.cp-view p{margin:0}
+.cp-head,.cp-head>div{display:flex;align-items:center}
+.cp-head{justify-content:space-between;gap:10px;margin:0 0 10px}
+.cp-head>div{gap:8px}
+.cp-view .cp-head h2{font-family:inherit;font-size:1.04rem;line-height:1.5;letter-spacing:0}
+.cp-chipicon{font:600 1.35rem/1 var(--cp-mono);color:var(--cp-read)}
+.cp-model{font:600 .69rem/1.5 var(--cp-mono);color:var(--cp-muted)}
+.cp-die{position:relative;margin:0 7px;padding:clamp(10px,3cqw,20px);border:1px solid color-mix(in srgb,var(--cp-line),var(--cp-muted) 25%);border-radius:12px;background:var(--cp-chip);box-shadow:inset 0 0 0 3px var(--cp-surface),inset 0 0 0 4px var(--cp-line)}
+.cp-die:before,.cp-die:after{content:"";position:absolute;top:8%;bottom:8%;width:5px;background:repeating-linear-gradient(180deg,transparent 0 8px,color-mix(in srgb,var(--cp-muted) 55%,var(--cp-line)) 8px 10px,transparent 10px 16px)}
+.cp-die:before{left:-6px}.cp-die:after{right:-6px}
+.cp-lanes{display:grid;grid-template-columns:minmax(0,1fr) minmax(62px,.92fr) minmax(0,1fr);align-items:stretch;gap:0}
+.cp-lane{min-width:0;position:relative;border:1px solid var(--cp-line);border-radius:6px;background:var(--cp-surface);padding:7px;text-align:center}
+.cp-source{border-top:2px solid var(--cp-read)}.cp-dest{border-top:2px solid var(--cp-write)}
+.cp-view .cp-lane h3{font:600 .72rem/1.3 var(--sans,system-ui,sans-serif);white-space:nowrap}
+.cp-key{font:700 .64rem/1.3 var(--cp-mono);display:inline-block;min-width:1.4em;text-align:center;border-radius:2px}
+.cp-r{color:var(--cp-read);background:var(--cp-r-bg)}.cp-w{color:var(--cp-write);background:var(--cp-w-bg)}
+.cp-tags{min-height:25px;margin-top:5px;display:flex;justify-content:center;align-items:center;align-content:center;gap:3px;flex-wrap:wrap}
+.cp-view .cp-tag{background:transparent;color:var(--cp-ink);border:1px solid var(--cp-line);border-radius:3px;font:600 .72rem/1.45 var(--cp-mono);padding:1px 4px;cursor:pointer}
+.cp-view .cp-tag:hover,.cp-view .cp-tag:focus-visible{border-color:var(--cp-muted)}
+.cp-implicit{font-weight:700;color:var(--cp-muted)}.cp-empty{color:var(--cp-muted)}
+.cp-exec-wrap{display:flex;align-items:center;justify-content:center;position:relative;min-width:0;padding:0 9px}
+.cp-exec-wrap:before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:linear-gradient(to right,var(--cp-read) 0 50%,var(--cp-write) 50% 100%)}
+.cp-exec-wrap:after{content:"";position:absolute;right:-1px;top:calc(50% - 3px);width:6px;height:6px;border:1px solid var(--cp-write);border-width:1px 1px 0 0;transform:rotate(45deg)}
+.cp-exec{min-width:0;position:relative;display:grid;align-content:center;gap:2px;text-align:center;background:var(--cp-ink);color:var(--cp-surface);border:2px solid var(--cp-ink);border-radius:6px;padding:5px 4px;max-width:100%;width:100%;min-height:42px}
+.cp-exec span{font-size:.59rem;line-height:1.2}.cp-exec b{font:700 clamp(.62rem,2.8cqw,.91rem)/1.4 var(--cp-mono);overflow-wrap:anywhere}
+.cp-instr{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:2px 8px;margin:8px 0 0}
+.cp-instr span{font-size:.68rem;color:var(--cp-muted);white-space:nowrap}
+.cp-instr code{color:var(--cp-ink);font:600 .8rem/1.5 var(--cp-mono);overflow-wrap:anywhere;white-space:pre-wrap}
+.cp-spine{height:14px;width:1px;position:relative;margin:auto;background:var(--cp-muted);opacity:.8}
+.cp-spine:before,.cp-spine:after{content:"";position:absolute;left:-3px;height:1px;width:7px;background:var(--cp-muted)}
+.cp-spine:before{top:0}.cp-spine:after{bottom:0}
+.cp-spine.cp-short{height:10px}
+.cp-bank,.cp-flags{padding:8px;border:1px solid var(--cp-line);border-radius:7px;background:var(--cp-surface)}
+.cp-view .cp-bank h3,.cp-view .cp-flags h3{font:650 .78rem/1.45 var(--sans,system-ui,sans-serif);margin:0 0 6px;color:var(--cp-ink)}
+.cp-view .cp-flags h3 span{margin-left:4px;font:500 .66rem/1 var(--cp-mono);color:var(--cp-muted)}
+.cp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.cp-view .cp-reg,.cp-view .cp-flag{border:1px solid var(--cp-line);margin:0;min-width:0;border-radius:3px;background:var(--cp-paper);color:var(--cp-ink);cursor:pointer;text-align:left;line-height:1;display:grid;gap:1px 0;align-items:center;padding:4px 5px}
+.cp-view .cp-reg{grid-template-columns:minmax(0,1fr) auto;min-height:33px}
+.cp-reg b,.cp-flag b{font:650 .77rem/1.25 var(--cp-mono)}
+.cp-rw{font:700 .51rem/1.1 var(--cp-mono);justify-self:end;letter-spacing:-.04em}
+.cp-val{font:.6rem/1.15 var(--cp-mono);color:var(--cp-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-reg .cp-val{grid-column:1/-1}
+.cp-flagrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+.cp-view .cp-flag{position:relative;grid-template-columns:1fr auto;padding:4px;min-height:27px}
+.cp-flag b{font-size:.64rem}
+.cp-flag .cp-val{font-size:.72rem;grid-column:2;grid-row:1}
+.cp-flag .cp-rw{grid-column:1/-1;grid-row:2;justify-self:start;min-height:.5rem}
+.cp-view [data-mode="read"]{background:var(--cp-r-bg);border-left:3px solid var(--cp-read);padding-left:3px}
+.cp-view [data-mode="write"]{background:var(--cp-w-bg);border-left:3px solid var(--cp-write);padding-left:3px}
+.cp-view [data-mode="both"]{background:linear-gradient(110deg,var(--cp-r-bg),var(--cp-w-bg));border-left:3px solid var(--cp-read);border-bottom-color:var(--cp-write);padding-left:3px}
+.cp-view button:focus-visible,.cp-view .cp-reg:hover,.cp-view .cp-flag:hover{outline:2px solid var(--cp-read);outline-offset:1px;position:relative;z-index:1}
+.cp-note{font-size:.74rem;line-height:1.55;color:var(--cp-muted);margin:6px 8px 0}
+.cp-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%);white-space:nowrap}
+.cp-tip{position:absolute;z-index:5;width:max-content;max-width:min(95%,340px);background:var(--cp-surface);color:var(--cp-ink);border:1px solid var(--cp-muted);border-radius:7px;box-shadow:0 5px 20px #0003;padding:9px 11px;line-height:1.45}
+.cp-tip h4{font:650 .88rem/1.5 var(--cp-mono);overflow-wrap:anywhere}
+.cp-tip h4 code{font:400 .77rem/1.45 var(--cp-mono);overflow-wrap:anywhere}
+.cp-view .cp-tip p{font:400 .77rem/1.5 var(--sans,system-ui,sans-serif);margin:3px 0 0;overflow-wrap:anywhere}
+.cp-tip .cp-tip-parts,.cp-tip .cp-tip-rule{color:var(--cp-muted)}
+.cp-tip .cp-access strong{font-weight:700}
+@container (max-width:350px){.cp-die{margin-inline:5px;padding:10px 7px}.cp-source,.cp-dest{padding:5px 3px}.cp-exec-wrap{padding-inline:7px}.cp-bank,.cp-flags{padding:5px}.cp-grid,.cp-flagrow{gap:3px}.cp-view .cp-reg{padding-inline:4px}.cp-flagrow{grid-template-columns:repeat(3,minmax(0,1fr))}.cp-view .cp-flag{grid-template-columns:1fr auto auto;gap:2px}.cp-flag .cp-rw{grid-column:2;grid-row:1;min-height:0}.cp-flag .cp-val{grid-column:3}.cp-view .cp-lane h3{font-size:.66rem}}
+@media(prefers-reduced-motion:reduce){.cp-view *{scroll-behavior:auto}}
+@media(pointer:coarse){.cp-view .cp-reg,.cp-view .cp-flag{min-height:40px}.cp-view .cp-tag{min-height:27px}}
+
+.nir-box{--nir-ink:var(--ink,#1b302e);--nir-muted:var(--muted,#566661);--nir-bg:var(--surface,#fffefa);--nir-field:var(--paper,#f6f6ef);--nir-accent:var(--accent,#12685c);--nir-line:var(--line,#cdd5cf);--nir-wash:color-mix(in srgb,var(--nir-accent) 8%,var(--nir-bg));--nir-mono:var(--mono,'DejaVu Sans Mono',monospace);font-family:var(--sans,system-ui,sans-serif);min-width:0;margin:12px 0;color:var(--nir-ink);background:var(--nir-bg);border:1px solid var(--nir-line);border-radius:7px;text-align:left}
+.nir-box *,.nir-box *::after,.nir-box *::before{box-sizing:border-box}
+.nir-box [hidden]{display:none!important}
+.nir-box :is(input,button){font-family:inherit;color:var(--nir-ink);line-height:1.45;margin:0}
+.nir-box button{cursor:pointer;appearance:none;box-shadow:none}
+.nir-box :is(button,input,summary,[tabindex]):focus-visible{outline:2px solid var(--nir-accent);outline-offset:2px}
+.nir-box .nir-head{display:flex;align-items:center;gap:12px;padding:9px 12px;flex-wrap:wrap;min-width:0}
+.nir-box .nir-label{font-size:.82rem;line-height:1.55;font-weight:700;white-space:normal}
+.nir-box .nir-field{flex:1 1 205px;min-width:120px}
+.nir-box .nir-input{width:100%;border:1px solid var(--nir-line);border-radius:4px;font-size:.8rem;padding:7px 10px;background:var(--nir-field);min-height:32px}
+.nir-box .nir-input::placeholder{color:var(--nir-muted);opacity:1}
+.nir-box .nir-actions{display:flex;gap:6px;align-items:center}
+.nir-box :is(.nir-caret,.nir-close,.nir-insert,.nir-more,.nir-pick){font-size:.74rem;line-height:1.42;border:1px solid var(--nir-line);border-radius:4px;background:var(--nir-bg);color:var(--nir-ink);padding:5px 8px;min-height:30px;font-weight:550}
+.nir-box :is(.nir-caret,.nir-close,.nir-insert,.nir-more,.nir-pick):not(:disabled):hover{border-color:var(--nir-accent);background:var(--nir-wash)}
+.nir-box .nir-caret{display:inline-flex;gap:7px;align-items:center;justify-content:center}
+.nir-box .nir-caret:disabled{opacity:.65;cursor:default}
+.nir-box .nir-caret kbd{font:500 .66rem/1 var(--nir-mono);color:var(--nir-muted);border:1px solid var(--nir-line);border-radius:3px;padding:3px;background:var(--nir-bg);box-shadow:none}
+.nir-box .nir-panel{display:grid;grid-template-columns:clamp(140px,22%,235px) minmax(0,1fr);border-top:1px solid var(--nir-line);padding:0;min-width:0;align-items:start}
+.nir-box .nir-left{padding:11px 10px;border-right:1px solid var(--nir-line);align-self:stretch;min-width:0}
+.nir-box .nir-count{font-size:.72rem;line-height:1.45;color:var(--nir-muted);font-weight:600;margin:0 0 7px}
+.nir-box .nir-options{display:flex;flex-direction:column;gap:2px;max-height:16rem;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;min-width:0}
+.nir-box .nir-option{flex:none;text-align:left;width:100%;color:var(--nir-ink);border:1px solid transparent;background:transparent;border-radius:3px;font:500 .77rem/1.45 var(--nir-mono);overflow-wrap:anywhere;min-height:26px;padding:4px 7px}
+.nir-box .nir-option[aria-selected=true]{border-color:var(--nir-line);background:var(--nir-wash);color:var(--nir-accent);font-weight:bold}
+.nir-box .nir-option:hover{background:var(--nir-wash)}
+.nir-box .nir-more{margin-top:7px;max-width:100%}
+.nir-box .nir-detail{font-size:.83rem;padding:13px 15px;line-height:1.6;max-height:23.5rem;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.nir-box .nir-title-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:7px;margin:0 0 5px}
+.nir-box .nir-title{margin:0;color:var(--nir-ink);font:650 clamp(1rem,1.8vw,1.37rem)/1.3 var(--nir-mono);letter-spacing:-.025em;overflow-wrap:anywhere}
+.nir-box .nir-insert{background:var(--nir-wash);color:var(--nir-accent);font-size:.7rem}
+.nir-box .nir-meaning,.nir-box .nir-empty{color:var(--nir-ink);margin:3px 0 10px;line-height:1.65;overflow-wrap:anywhere}
+.nir-box .nir-family{display:flex;align-items:center;flex-wrap:wrap;gap:4px;color:var(--nir-muted);font-size:.73rem;margin:7px 0}
+.nir-box .nir-pick{font:500 .68rem/1.4 var(--nir-mono);padding:2px 5px;min-height:24px}
+.nir-box .nir-example{border:1px solid var(--nir-line);border-radius:4px;background:var(--nir-field);overflow:hidden;margin:9px 0}
+.nir-box .nir-example-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--nir-line);padding:4px 8px;color:var(--nir-muted);font:600 .68rem/1.5 var(--sans,system-ui,sans-serif)}
+.nir-box .nir-example-header small{font:400 .65rem/1.5 var(--nir-mono)}
+.nir-box .nir-example pre{margin:0;padding:7px 9px;border:0;background:transparent;color:var(--nir-ink);overflow:auto;tab-size:4;max-height:11rem;white-space:pre;font:500 .77rem/1.6 var(--nir-mono)}
+.nir-box .nir-example code{font:inherit;background:transparent;color:inherit;padding:0}
+.nir-box .nir-sub{font:650 .78rem/1.6 var(--sans,system-ui,sans-serif);margin:10px 0 2px;color:var(--nir-ink)}
+.nir-box .nir-limit{margin:0 0 8px;line-height:1.65;color:var(--nir-muted);overflow-wrap:anywhere}
+.nir-box .nir-form{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 9px;border-top:1px solid var(--nir-line);padding:5px 0;min-width:0}
+.nir-box .nir-pattern{font:500 .72rem/1.5 var(--nir-mono);color:var(--nir-ink);white-space:normal;overflow-wrap:anywhere;padding:0;background:transparent}
+.nir-box .nir-tags{display:inline-flex;gap:3px;flex-wrap:wrap}
+.nir-box .nir-tag{font:500 .61rem/1.5 var(--nir-mono);color:var(--nir-muted);text-decoration:none;border:1px solid var(--nir-line);border-radius:2px;padding:0 3px;background:var(--nir-field)}
+.nir-box .nir-full{margin:5px 0 0;border-top:1px solid var(--nir-line)}
+.nir-box .nir-full summary{cursor:pointer;font-size:.75rem;font-weight:600;color:var(--nir-accent);padding:5px 0}
+.nir-box .nir-all-forms{max-height:12rem;overflow:auto;scrollbar-width:thin}
+@media(max-width:680px){.nir-box .nir-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;padding:8px}.nir-box .nir-label{font-size:.76rem}.nir-box .nir-actions{grid-column:2;grid-row:1}.nir-box .nir-field{grid-column:1/-1;grid-row:2;min-width:0}.nir-box .nir-caret,.nir-box .nir-close{font-size:.67rem;padding:3px 5px;min-height:28px}.nir-box .nir-panel{grid-template-columns:minmax(0,1fr)}.nir-box .nir-left{border-right:0;border-bottom:1px solid var(--nir-line);padding:7px 8px}.nir-box .nir-options{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));max-height:6rem;gap:2px 4px}.nir-box .nir-more{margin-top:5px;font-size:.67rem;min-height:24px}.nir-box .nir-detail{padding:10px;max-height:20rem}.nir-box .nir-count{margin-bottom:4px}.nir-box .nir-option{min-height:23px}.nir-box .nir-insert{min-height:27px}.nir-box .nir-title-row{align-items:baseline}}
+@media(max-width:370px){.nir-box .nir-head{gap:5px}.nir-box .nir-caret kbd{display:none}.nir-box .nir-title-row{gap:4px}.nir-box .nir-insert{padding:4px}.nir-box .nir-actions{gap:3px}}
 
 .nasm-assembler{--na-ink:var(--ink,#192b2e);--na-muted:var(--muted,#546563);--na-line:var(--line,#cdd5cf);--na-accent:var(--accent,#12685c);--na-surface:var(--surface,#fffefa);--na-mono:var(--mono,ui-monospace,monospace);min-width:0;font:inherit;color:var(--na-ink)}
 .nasm-assembler [hidden]{display:none!important}
@@ -269,6 +489,12 @@
 .na-input-footer{border-top:1px solid #394d4a}
 .na-build{color:#163638;background:#deead9;border:1px solid #deead9;font-family:inherit;font-weight:600;font-size:.85rem;line-height:1.4;border-radius:5px;padding:6px 12px;display:inline-flex;align-items:center;gap:8px;min-height:35px}
 .na-build:hover:not(:disabled){background:#eff5ed}
+.na-visualize{background:transparent;color:#e0eee6;border:1px solid #769487;border-radius:5px;padding:6px 11px;min-height:35px;font:600 .82rem/1.4 var(--sans);cursor:pointer}
+.na-visualize:hover:not(:disabled){background:#344c48}.na-visualize:disabled{color:#b4c3bf;opacity:.64;cursor:default}
+.na-grid{grid-template-areas:"editor output" "search search"}
+.na-input{grid-area:editor}.na-output{grid-area:output}
+.na-reference{grid-area:search;min-width:0;border-top:1px solid var(--na-line)}
+.na-reference .nir-box{border-radius:0;border:0}
 .na-build:disabled{opacity:.65;cursor:default}
 .na-shortcut{font:11px/1.5 var(--na-mono);color:#bbcbbf}.na-shortcut kbd{font:inherit;border:1px solid #677d71;padding:1px 4px;border-radius:3px}
 .na-empty{padding:24px 16px;color:var(--na-muted);font-size:.87rem}
@@ -293,6 +519,167 @@
 .na-note{font-size:.82rem;line-height:1.65;color:var(--na-muted);margin:6px 0 0}.na-note code{font-size:.94em}
 @media(max-width:710px){.na-grid{grid-template-columns:minmax(0,1fr)}.na-output{border-left:0;border-top:1px solid var(--na-line)}.na-codewrap,.na-code{min-height:210px}.na-tablewrap{max-height:275px}.na-input-footer,.na-output-footer{padding:9px 12px}.na-pane-title{padding:8px 13px}.na-table tbody td,.na-table tbody th,.na-table thead th{padding-left:11px;padding-right:6px}}
 @media(max-width:390px){.na-toolbar{gap:7px}.na-field select{padding:5px;font-size:.72rem}.na-nums{width:32px}.na-code{font-size:12px!important}}
+@media(max-width:710px){.na-grid{grid-template-areas:"editor" "search" "output"}}
+
+/* The button doubles as a compact indicator of the selected color scheme. */
+:root {
+  color-scheme: light;
+  --theme-focus: #a44809;
+  --theme-control: #72877d;
+}
+.theme-toggle {
+  background: var(--paper);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 3px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.theme-segment {
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+}
+.theme-segment svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.theme-toggle[aria-pressed="false"] .theme-day,
+.theme-toggle[aria-pressed="true"] .theme-night {
+  background: var(--accent);
+  color: var(--surface);
+}
+.theme-toggle:hover { border-color: var(--theme-control); }
+.theme-toggle:focus-visible { outline: 2px solid var(--theme-focus); outline-offset: 3px; }
+
+/* Keep main navigation, search and the switch in view on medium-width screens. */
+@media (min-width: 791px) and (max-width: 1070px) {
+  .mast-row { gap: 12px; }
+  .site-nav { gap: 12px; }
+  .mast-actions { gap: 6px; }
+  .search-button span, .search-button kbd { display: none; }
+  .search-button { width: 34px; height: 32px; justify-content: center; }
+}
+@media (min-width: 791px) and (max-width: 900px) {
+  .site-nav { display: none; }
+  .menu-button { display: inline-flex; }
+  .site-nav.open {
+    display: flex;
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 8px max(20px,5.2vw);
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .site-nav.open a { padding: 9px; font-size: 14px; }
+}
+@media (max-width: 420px) {
+  .mast-actions { gap: 5px; }
+}
+@media (pointer: coarse) {
+  .theme-toggle { min-height: 44px; }
+  .theme-segment { width: 23px; height: 27px; }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #eaf1e9;
+  --muted: #b0c1b8;
+  --line: #3d5350;
+  --accent: #85dbc0;
+  --paper: #101a1b;
+  --surface: #182627;
+  --wash: #233b36;
+  --sun: #ffc58b;
+  --theme-focus: #ffd196;
+  --theme-control: #738b80;
+  --theme-deep: #101b1d;
+  --theme-on-accent: #102a23;
+  --theme-red: #ffb5a5;
+  --theme-gold: #f4c17f;
+}
+html[data-theme="dark"] { background: var(--paper); }
+[data-theme="dark"] ::selection { background: #417b68; color: #fff; }
+[data-theme="dark"] ::placeholder { color: #a1b4aa; opacity: 1; }
+[data-theme="dark"] input, [data-theme="dark"] select { accent-color: var(--accent); }
+[data-theme="dark"] :is(a, button, input, textarea, select, summary):focus-visible {
+  outline-color: var(--theme-focus);
+}
+[data-theme="dark"] .dialog-top input:focus-visible {
+  outline: 2px solid var(--theme-focus);
+  outline-offset: 0;
+  border-radius: 3px;
+}
+[data-theme="dark"] .skip-link { color: var(--ink); background: var(--surface); }
+[data-theme="dark"] .brand-glyph { background: #20352f; border-color: #517463; }
+[data-theme="dark"] :is(.search-button,.menu-button,.theme-toggle) { border-color: #526963; }
+[data-theme="dark"] .theme-toggle[aria-pressed="true"] .theme-night { color: var(--theme-on-accent); }
+[data-theme="dark"] .site-nav.open { box-shadow: 0 10px 16px #07101085; }
+[data-theme="dark"] :is(.stats-strip,.site-foot) { background: #152324; }
+[data-theme="dark"] .stat { border-color: var(--line); }
+[data-theme="dark"] .stat span { color: var(--muted); }
+[data-theme="dark"] .art-ref { background: #213c34; color: #c7f1d9; }
+[data-theme="dark"] .art-ref code { border-color: #638b76; }
+[data-theme="dark"] .art-reg { background: #3a3228; color: #f8dfbc; }
+[data-theme="dark"] .reg-bit span { background: #463a2d; border-color: #977a56; }
+[data-theme="dark"] .reg-bit span:last-child { background: #dca76f; color: #2d2217; }
+[data-theme="dark"] .art-lab { background: #20363e; color: #c3e8ed; }
+[data-theme="dark"] .little-terminal { border-color: #81b9c7; }
+[data-theme="dark"] .feat-art::before, [data-theme="dark"] .feat-art::after { opacity: .65; }
+[data-theme="dark"] .trace-choices { background: #1d2f2c; }
+[data-theme="dark"] .trace-select[aria-pressed="true"] { background: #2c4139; border-color: #688b76; }
+[data-theme="dark"] .trace-output { background: #112123; }
+[data-theme="dark"] .progressbar { background: #364940; }
+[data-theme="dark"] :is(.section-tabs a.sel,.filter-pill.sel) { background: #29483d; border-color: #6aa58a; color: #defae7; }
+[data-theme="dark"] .btn-primary:not(.hero .btn-primary) { color: var(--theme-on-accent); }
+[data-theme="dark"] .quiz-answer.correct { background: #203f31; border-color: #75bc91; }
+[data-theme="dark"] .quiz-answer.wrong { background: #482f2a; border-color: #d69078; }
+[data-theme="dark"] :is(.code-box,.nc-catalog .nc-example pre) { background: var(--theme-deep); }
+[data-theme="dark"] .code-box { border: 1px solid var(--line); }
+[data-theme="dark"] .code-head { background: #1d302f; color: #cad8cc; border-color: var(--line); }
+[data-theme="dark"] :is(.code-head button,.code-actions a) { color: #c5edd9; }
+[data-theme="dark"] #site-search { box-shadow: 0 15px 75px #0009; }
+[data-theme="dark"] #site-search::backdrop { background: #030b10b8; }
+[data-theme="dark"] :is(.global-results .result-link,.resource-link):hover { color: var(--accent); }
+
+/* Catalog, register atlas and the two editors normally inherit the page tokens. */
+[data-theme="dark"] :is(.nc-catalog .nc-input,.na-field select,.nl-format,.field-grid input,.field-grid select,.rg-edit input) {
+  border-color: var(--theme-control);
+}
+[data-theme="dark"] :is(.nasm-lab .nl-status.nl-error,.rg-atlas .rg-message.rg-error,.na-status[data-kind="error"]) { color: var(--theme-red); }
+[data-theme="dark"] :is(.nl-error .nl-dot,.na-status[data-kind="error"]>span) { background: var(--theme-red); }
+[data-theme="dark"] .rg-edit input[aria-invalid="true"] { border-color: var(--theme-red); }
+[data-theme="dark"] :is(.na-status[data-kind="warning"]>span,.na-status[data-kind="working"]>span) { background: var(--theme-gold); }
+[data-theme="dark"] .nasm-lab { --nl-editor: var(--theme-deep); --nl-fg: #e8f2e8; }
+[data-theme="dark"] .na-input { background: var(--theme-deep); }
+[data-theme="dark"] :is(.na-build,.nl-actions .nl-step,.rg-write) {
+  color: var(--theme-on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+[data-theme="dark"] .na-build:hover:not(:disabled) { background: #a5ebce; }
+[data-theme="dark"] .nl-highlight { background: #2b463a; border-color: #a4d7b3; }
+[data-theme="dark"] .nl-highlight.nl-badline { background: #50352e; border-color: var(--theme-red); }
+[data-theme="dark"] .nl-editor:focus-visible { outline-color: var(--theme-focus); }
+@media (forced-colors: active) {
+  .theme-toggle[aria-pressed="false"] .theme-day,
+  .theme-toggle[aria-pressed="true"] .theme-night { outline: 2px solid Highlight; }
+}
 
 </style>
 </head>
@@ -803,6 +1190,1045 @@ window.CAMPUS_DATA = {"dependentExamples":["# NixOS\nnix-shell -p nasm binutils 
 (() => {
   'use strict';
 
+  const aliases = new Map();
+  function register(alias, base, width, offset = 0) {
+    aliases.set(alias, {type:'reg', name:alias, base, width, offset});
+  }
+  for (const letter of ['a','b','c','d']) {
+    const base='r'+letter+'x';
+    register(base,base,64);
+    register('e'+letter+'x',base,32);
+    register(letter+'x',base,16);
+    register(letter+'l',base,8);
+    register(letter+'h',base,8,8);
+  }
+  for (const short of ['si','di','bp','sp']) {
+    const base='r'+short;
+    register(base,base,64);
+    register('e'+short,base,32);
+    register(short,base,16);
+    register(short+'l',base,8);
+  }
+  for (let i=8;i<=15;i++) {
+    const base='r'+i;
+    register(base,base,64);
+    register(base+'d',base,32);
+    register(base+'w',base,16);
+    register(base+'b',base,8);
+  }
+  const allFlags = ['CF','ZF','SF','OF','PF','AF'];
+  const conditionFlags = {
+    o:['OF'],no:['OF'],b:['CF'],ae:['CF'],e:['ZF'],ne:['ZF'],
+    be:['CF','ZF'],a:['CF','ZF'],s:['SF'],ns:['SF'],p:['PF'],np:['PF'],
+    l:['SF','OF'],ge:['SF','OF'],le:['ZF','SF','OF'],g:['ZF','SF','OF']
+  };
+  const accumulators = {8:'al',16:'ax',32:'eax',64:'rax'};
+  const highHalves = {8:'ah',16:'dx',32:'edx',64:'rdx'};
+  const extensions = {
+    cbw:['al','ax'],cwde:['ax','eax'],cdqe:['eax','rax'],
+    cwd:['ax','dx'],cdq:['eax','edx'],cqo:['rax','rdx']
+  };
+
+  function snapshot(st) {
+    if (st.traceSnapshot) return st;
+    const sp=st.regs.rsp, pushAddress=BigInt.asUintN(64,sp-8n);
+    return {
+      traceSnapshot:true, regs:{...st.regs}, flags:{...st.flags},
+      pc:st.pc, steps:st.steps, done:st.done, error:st.error, note:st.note,
+      lastSyscall:st.lastSyscall ?? null,
+      stackSize:st.stack.size, stackHead:st.stack.get(sp),
+      stackPushSlot:st.stack.get(pushAddress)
+    };
+  }
+  function aliasData(a) {
+    if (typeof a==='string') return aliases.get(a);
+    return a?.type==='reg' ? a : undefined;
+  }
+  function value(st,a) {
+    if (a?.type==='imm') return a.val;
+    const r=aliasData(a);
+    return BigInt.asUintN(r.width,st.regs[r.base] >> BigInt(r.offset));
+  }
+  function conditionIsTrue(flags,code) {
+    const {OF,CF,ZF,SF,PF}=flags;
+    switch(code) {
+      case 'o': return !!OF; case 'no': return !OF;
+      case 'b': return !!CF; case 'ae': return !CF;
+      case 'e': return !!ZF; case 'ne': return !ZF;
+      case 'be': return !!CF || !!ZF; case 'a': return !CF && !ZF;
+      case 's': return !!SF; case 'ns': return !SF;
+      case 'p': return !!PF; case 'np': return !PF;
+      case 'l': return SF!==OF; case 'ge': return SF===OF;
+      case 'le': return !!ZF || SF!==OF; case 'g': return !ZF && SF===OF;
+    }
+  }
+
+  // The lab's pc and call return slots are instruction indices, never machine RIPs.
+  // Entries describe architectural operands in this model, including same-value writes.
+  function describe(ins,previous,current) {
+    if (!ins || !previous || !current || current.error || previous.error ||
+        previous.done || current.steps!==previous.steps+1) return null;
+    const before=snapshot(previous), after=snapshot(current);
+    const {op,args,c}=ins, [a,b,k]=args;
+    const t={
+      op,text:ins.source, line:ins.line+1, reads:[],writes:[],flagReads:[],flagWrites:[],
+      stackReads:[],stackWrites:[],implicitReads:[],implicitWrites:[],condition:null,branch:null,
+      pcBefore:before.pc,pcAfter:after.pc,note:''
+    };
+    function effect(list,arg,implicit,extra) {
+      const r=aliasData(arg);
+      if (!r || list.some(e=>e.alias===r.name && e.implicit===implicit)) return;
+      const e={
+        alias:r.name,base:r.base,width:r.width,offset:r.offset,implicit,
+        before:value(before,r.name),after:value(after,r.name),
+        baseBefore:before.regs[r.base],baseAfter:after.regs[r.base],...extra
+      };
+      list.push(e);
+      if (implicit) (list===t.reads?t.implicitReads:t.implicitWrites).push(e);
+      return e;
+    }
+    const read=(r,implicit=false)=>effect(t.reads,r,implicit);
+    function write(arg,implicit=false,mode='value') {
+      const r=aliasData(arg);
+      if (!r) return;
+      const ranges=[];
+      if (mode!=='upper-only') ranges.push({offset:r.offset,width:r.width,kind:'value'});
+      if (r.width===32) ranges.push({offset:32,width:32,kind:'zero'});
+      return effect(t.writes,r,implicit,{ranges,upperOnly:mode==='upper-only',zeroUpper:r.width===32});
+    }
+    function flags(list,names) {
+      for (const name of names) {
+        list.push({
+          alias:name,base:'rflags',implicit:true,before:before.flags[name],after:after.flags[name],
+          undefinedAfter:after.flags[name]===null
+        });
+      }
+    }
+    const rf=(...names)=>flags(t.flagReads,names);
+    const wf=(...names)=>flags(t.flagWrites,names);
+    function flow(kind,taken,target) {
+      t.branch={kind,taken,target,from:before.pc,to:after.pc};
+    }
+    function pushSlot() {
+      read('rsp',true); write('rsp',true);
+      const address=BigInt.asUintN(64,before.regs.rsp-8n);
+      t.stackWrites.push({
+        address, width:64, implicit:true,before:before.stackPushSlot??null,
+        after:after.stackHead??null, value:after.stackHead??null
+      });
+    }
+    function popSlot() {
+      read('rsp',true);
+      const inc=write('rsp',true);
+      // POP RSP first advances RSP, then overwrites it with the popped data.
+      if (op==='pop' && a.base==='rsp') {
+        const advanced=BigInt.asUintN(64,before.regs.rsp+8n);
+        inc.after=advanced;inc.baseAfter=advanced;inc.intermediate=true;
+      }
+      const address=before.regs.rsp;
+      t.stackReads.push({
+        address,width:64,implicit:true,before:before.stackHead??null,
+        after:null,value:before.stackHead??null,released:true
+      });
+    }
+    if (c) {
+      const [family,code]=c;
+      const taken=conditionIsTrue(before.flags,code);
+      rf(...conditionFlags[code]);
+      t.condition={family,code,result:taken};
+      if (family==='j') flow('conditional',taken,a.target);
+      if (family==='set') write(a);
+      if (family==='cmov') {
+        // CMOV obtains the source operand, then tests the condition for transfer.
+        read(b);
+        if (taken) write(a);
+        else if (a.width===32) {
+          write(a,false,'upper-only');
+          t.note='Պայմանը կեղծ է․ նպատակակետի ստորին 32 բիթը պահպանվում է, վերին 32-ը զրոյանում է։';
+        } else {
+          t.note='Պայմանը կեղծ է․ աղբյուրը չի տեղափոխվում նպատակակետ։';
+        }
+      }
+      return t;
+    }
+    switch(op) {
+      case 'mov': case 'movsx': case 'movzx': case 'movsxd':
+        read(b);write(a);break;
+      case 'lea':
+        write(a);
+        if (b?.type==='address') {
+          t.address={expression:b.name,value:b.val};
+          t.note='Հաշվարկված հասցեն՝ 0x'+b.val.toString(16).toUpperCase()+'։ Հիշողության բայթերը չեն կարդացվել։';
+        }
+        break;
+      case 'xchg':
+        read(a);read(b);write(a);write(b);break;
+      case 'adc':case 'sbb':
+        rf('CF');
+        // fall through
+      case 'add':case 'sub':case 'and':case 'or':case 'xor':
+        read(a);read(b);write(a);wf(...allFlags);break;
+      case 'cmp':case 'test':
+        read(a);read(b);wf(...allFlags);break;
+      case 'inc':case 'dec':
+        read(a);write(a);wf('OF','SF','ZF','AF','PF');break;
+      case 'neg':
+        read(a);write(a);wf(...allFlags);break;
+      case 'not':
+        read(a);write(a);break;
+      case 'shl':case 'sal':case 'shr':case 'sar': {
+        read(a);read(b);
+        const count=value(before,b)&(a.width===64?63n:31n);
+        if (count!==0n) {write(a);wf(...allFlags);}
+        else if (a.width===32) {
+          write(a,false,'upper-only');
+          t.note='Արդյունավետ տեղաշարժը 0 է․ ստորին 32 բիթն ու դրոշները պահպանվում են, վերին 32 բիթը զրոյանում է։';
+        }
+        break;
+      }
+      case 'mul':case 'imul':
+        if (args.length===1) {
+          read(a);read(accumulators[a.width],true);
+          if (a.width===8) write('ax',true);
+          else {write(accumulators[a.width],true);write(highHalves[a.width],true);}
+        } else {
+          if (args.length===2) read(a);
+          read(b);read(k);write(a);
+        }
+        wf(...allFlags);break;
+      case 'div':case 'idiv':
+        read(a);
+        if (a.width===8) read('ax',true);
+        else {read(highHalves[a.width],true);read(accumulators[a.width],true);}
+        write(accumulators[a.width],true);write(highHalves[a.width],true);
+        wf(...allFlags);break;
+      case 'cbw':case 'cwde':case 'cdqe':case 'cwd':case 'cdq':case 'cqo': {
+        const [s,d]=extensions[op];read(s,true);write(d,true);break;
+      }
+      case 'clc':case 'stc': wf('CF');break;
+      case 'cmc': rf('CF');wf('CF');break;
+      case 'jmp':flow('jump',true,a.target);break;
+      case 'jrcxz':case 'jecxz': {
+        const source=op==='jrcxz'?'rcx':'ecx';
+        read(source,true);flow('conditional',value(before,source)===0n,a.target);break;
+      }
+      case 'loop':case 'loope':case 'loopz':case 'loopne':case 'loopnz': {
+        read('rcx',true);write('rcx',true);
+        if (op!=='loop') rf('ZF');
+        const wanted=op==='loope'||op==='loopz';
+        const taken=after.regs.rcx!==0n && (op==='loop'||!!before.flags.ZF===wanted);
+        flow('conditional',taken,a.target);break;
+      }
+      case 'push': read(a);pushSlot();break;
+      case 'pop': popSlot();write(a);break;
+      case 'call': pushSlot();flow('call',true,a.target);break;
+      case 'ret':
+        if (before.stackSize===0 && before.regs.rsp===0x1000n) {
+          flow('return-external',true,null);
+          t.note='Լաբորատորիայի ավարտի RET․ մոդելավորված stack-ում վերադարձի բջիջ չկա։';
+        } else {popSlot();flow('return',true,after.pc);}
+        break;
+      case 'syscall': {
+        read('rax',true);read('rdi',true);
+        if (before.regs.rax===60n) {
+          flow('exit',true,null);
+          const status=Number(before.regs.rdi&255n);
+          t.syscall={number:60,exitCode:status};
+          t.note='Linux exit(60) · ավարտի կոդը '+status+' է։ Կանչը չի վերադառնում։';
+        } else if (before.regs.rax===1n && after.lastSyscall?.number===1) {
+          const call=after.lastSyscall;
+          read('rsi',true);read('rdx',true);
+          write('rax',true);write('rcx',true);write('r11',true);
+          rf(...allFlags);
+          t.syscall={number:1,fd:call.fd,address:call.address,count:call.count,result:call.result};
+          if (call.result>0n) t.dataRead={address:call.address,length:call.result};
+          const count=call.result<0n ? 'վերադարձրել է '+call.result+' սխալի արժեքը' : 'գրել է '+call.result+' բայթ';
+          t.note='write(fd='+call.fd+') · '+count+'։ RCX-ում հաջորդ հրամանի մոդելային ինդեքսն է, R11-ում՝ մոդելավորված RFLAGS-ը։';
+        }
+        break;
+      }
+      case 'nop': break;
+    }
+    return t;
+  }
+  window.CampusTrace=Object.freeze({snapshot,describe,effects:describe});
+})();
+
+</script>
+<script>
+(function () {
+  'use strict';
+  const labels = [
+    ['rax','eax','ax','al','ah','Ամբողջաթիվ ֆունկցիայի սովորական վերադարձի ռեգիստր։ MUL և DIV հրամանների մի շարք ձևերն օգտագործում են այն ինքնաբերաբար։'],
+    ['rbx','ebx','bx','bl','bh','System V ABI-ով կանչվող ֆունկցիան պահպանում է RBX-ի սկզբնական արժեքը։'],
+    ['rcx','ecx','cx','cl','ch','Հաշվիչ և ֆունկցիայի 4-րդ ամբողջաթիվ արգումենտ։ Տեղաշարժի փոփոխական քանակը վերցվում է CL-ից։'],
+    ['rdx','edx','dx','dl','dh','Ֆունկցիայի 3-րդ ամբողջաթիվ արգումենտ։ 64-բիթանոց DIV-ից հետո RDX-ում մնում է մնացորդը։'],
+    ['rsi','esi','si','sil','','Աղբյուրի հասցե՝ MOVS տողային հրամաններում։ System V ֆունկցիայի 2-րդ ամբողջաթիվ արգումենտ։'],
+    ['rdi','edi','di','dil','','Նպատակակետի հասցե՝ MOVS տողային հրամաններում։ System V ֆունկցիայի 1-ին ամբողջաթիվ արգումենտ։'],
+    ['rbp','ebp','bp','bpl','','Կարող է ծառայել որպես ֆունկցիայի stack frame-ի հենակետ։ System V-ով պահպանվող ռեգիստր է։'],
+    ['rsp','esp','sp','spl','','Պահում է stack-ի գագաթի հասցեն։ PUSH, POP և CALL հրամանները կարող են փոխել այն, նույնիսկ երբ RSP անունը կոդում գրված չէ։'],
+    ['r8','r8d','r8w','r8b','','System V ֆունկցիայի 5-րդ ամբողջաթիվ արգումենտ։ Կանչվող ֆունկցիան կարող է փոխել այն։'],
+    ['r9','r9d','r9w','r9b','','System V ֆունկցիայի 6-րդ ամբողջաթիվ արգումենտ։ Կանչվող ֆունկցիան կարող է փոխել այն։'],
+    ['r10','r10d','r10w','r10b','','Ժամանակավոր ռեգիստր։ Linux x86-64 syscall-ի 4-րդ արգումենտը փոխանցվում է R10-ով։'],
+    ['r11','r11d','r11w','r11b','','Ժամանակավոր ռեգիստր։ Linux x86-64 SYSCALL հրամանը փոխում է դրա արժեքը։'],
+    ...[12,13,14,15].map(n=>['r'+n,'r'+n+'d','r'+n+'w','r'+n+'b','','System V ABI-ով կանչվող ֆունկցիան պահպանում է այս ռեգիստրի սկզբնական արժեքը։'])
+  ];
+  const aliases = new Map(), role = new Map(), parts = new Map();
+  for (const row of labels) {
+    role.set(row[0], row[5]);
+    parts.set(row[0], row.slice(0,5).filter(Boolean));
+    row.slice(0,5).forEach((name, i) => {
+      if (name) aliases.set(name, {base:row[0], width:[64,32,16,8,8][i], offset:i===4 ? 8 : 0});
+    });
+  }
+  const flags = {
+    CF:'Փոխանցում կամ պարտք unsigned թվաբանության մեջ։ ADC և SBB հրամանները նաև կարդում են նախորդ CF-ը։',
+    ZF:'1 է, երբ ստուգվող արդյունքը զրո է։ CMP-ից հետո ZF=1 նշանակում է, որ համեմատվող թվերը հավասար են։',
+    SF:'Թվաբանական կամ տրամաբանական արդյունքի ավագ բիթը։',
+    OF:'Նշում է signed թվաբանության արտահոսքը, երբ մաթեմատիկական արդյունքը չի տեղավորվում օպերանդի լայնության մեջ։',
+    PF:'Նշում է արդյունքի ստորին բայթի զույգ պարիտետը․ 1-երի զույգ քանակի դեպքում PF=1։',
+    AF:'8-բիթանոց արժեքի կրտսեր կիսաբայթից փոխանցում կամ պարտք՝ 3-րդ ու 4-րդ բիթերի միջև։'
+  };
+  let instance = 0;
+  const h = (tag, cls, content) => {
+    const node = document.createElement(tag);
+    if (cls) node.className=cls;
+    if (content !== undefined) node.textContent=content;
+    return node;
+  };
+  const lookup = (o, key) => {
+    if (!o) return undefined;
+    for (const variant of [key,key.toUpperCase(),key.toLowerCase()]) {
+      if (o instanceof Map) { if (o.has(variant)) return o.get(variant); }
+      else if (Object.hasOwn(o,variant)) return o[variant];
+    }
+    return undefined;
+  };
+  const word = value => {
+    try { return value == null ? null : BigInt(value); } catch (_) { return null; }
+  };
+  function extracted(value,width,offset=0) {
+    const n=word(value);
+    return n === null ? null : BigInt.asUintN(width,n >> BigInt(offset));
+  }
+  function num(value, width=64, padded=false) {
+    const n=extracted(value,width);
+    if (n===null) return '—';
+    const s=n.toString(16).toUpperCase();
+    return '0x'+(padded ? s.padStart(width/4,'0') : s);
+  }
+  function short(value) {
+    const s=num(value);
+    return s.length>10 ? s.slice(0,4)+'…'+s.slice(-4) : s;
+  }
+  const sig = n => n==null ? '?' : String(Number(n));
+  const normalized = item => {
+    const a = typeof item==='string' ? {alias:item} : item;
+    if (!a || typeof a.alias!=='string') return null;
+    const id=a.alias.toLowerCase();
+    if (aliases.has(id)) return {...a,alias:id,...aliases.get(id)};
+    if (Object.hasOwn(flags,id.toUpperCase())) return {...a,alias:id.toUpperCase(),base:id.toUpperCase(),width:1,offset:0};
+    return null;
+  };
+  function access(list=[]) {
+    return Array.from(list || [], normalized).filter(Boolean);
+  }
+  const mode = (r,w) => r && w ? 'both' : r ? 'read' : w ? 'write' : 'none';
+  const symbol = {none:'', read:'R', write:'W', both:'RW'};
+  const armode={none:'',read:'կարդացվել է',write:'գրվել է',both:'կարդացվել և գրվել է'};
+  const matching = (list, key) => list.filter(a=>a.alias===key || a.base===key);
+  const instruction = inst => typeof inst==='string' ? {text:inst} : inst;
+  const labelOf = item => item.implicit ? 'հրամանն ինքն է ընտրում' : 'օպերանդում նշված';
+
+  function mount(root) {
+    const uid='camp-cpu-'+(++instance);
+    const controller=new AbortController(), opts={signal:controller.signal};
+    const cpu=h('section','cp-view');
+    cpu.setAttribute('aria-labelledby',uid+'-name');
+    cpu.innerHTML=`
+      <header class="cp-head"><div><span class="cp-chipicon" aria-hidden="true">▦</span><h2 id="${uid}-name">Պրոցեսոր</h2></div><span class="cp-model">x86-64</span></header>
+      <div class="cp-die">
+        <div class="cp-lanes">
+          <section class="cp-lane cp-source"><h3><span class="cp-key cp-r">R</span> Կարդալ</h3><div class="cp-tags"></div></section>
+          <div class="cp-exec-wrap"><div class="cp-exec"><span>Կատարում</span><b>—</b></div></div>
+          <section class="cp-lane cp-dest"><h3><span class="cp-key cp-w">W</span> Գրել</h3><div class="cp-tags"></div></section>
+        </div>
+        <div class="cp-instr"><span></span><code></code></div>
+        <div class="cp-spine" aria-hidden="true"></div>
+        <section class="cp-bank"><h3>Ռեգիստրների բանկ</h3><div class="cp-grid" aria-label="Ընդհանուր նշանակության ռեգիստրներ"></div></section>
+        <div class="cp-spine cp-short" aria-hidden="true"></div>
+        <section class="cp-flags"><h3>Դրոշներ <span>RFLAGS</span></h3><div class="cp-flagrow"></div></section>
+      </div>
+      <div class="cp-note" hidden></div>
+      <div class="cp-status" role="status" aria-live="polite"></div>
+      <div id="${uid}-tip" class="cp-tip" role="tooltip" hidden></div>`;
+    root.replaceChildren(cpu);
+    const select=s=>cpu.querySelector(s), grid=select('.cp-grid'), flagrow=select('.cp-flagrow');
+    const tooltip=select('.cp-tip'), bank=new Map(), flagCells=new Map();
+    const source=select('.cp-source .cp-tags'), destination=select('.cp-dest .cp-tags');
+    let snap={}, last=null, reads=[],writes=[],active=null,pinned=false,delay=null, disposed=false;
+    function cell(name,isFlag){
+      const btn=h('button',isFlag?'cp-flag':'cp-reg');
+      btn.type='button';btn.dataset.cpFocus=name;
+      const mark=h('span','cp-rw','');mark.setAttribute('aria-hidden','true');
+      const label=h('b','',name.toUpperCase());
+      const value=h('code','cp-val','—');
+      btn.append(label,mark,value);
+      (isFlag ? flagrow : grid).append(btn);
+      (isFlag ? flagCells : bank).set(name,{btn,mark,value});
+    }
+    labels.forEach(row=>cell(row[0],false));Object.keys(flags).forEach(k=>cell(k,true));
+    function reframe() {
+      if(!active || tooltip.hidden) return;
+      const c=cpu.getBoundingClientRect(), t=active.getBoundingClientRect();
+      const topInWidget=t.top-c.top, below=t.bottom-c.top+5;
+      const roomAbove=t.top >= tooltip.offsetHeight+10;
+      const placeAbove=roomAbove && (t.bottom+8+tooltip.offsetHeight > window.innerHeight || topInWidget>tooltip.offsetHeight+10);
+      const available=Math.max(0,c.width-tooltip.offsetWidth-5);
+      tooltip.style.left=Math.max(4,Math.min(available,t.left-c.left+t.width/2-tooltip.offsetWidth/2))+'px';
+      tooltip.style.top=(placeAbove ? topInWidget-tooltip.offsetHeight-5 : below)+'px';
+    }
+    function textLine(type, item, key) {
+      let value=item[type==='read' ? 'before' : 'after'];
+      const isFlag=Object.hasOwn(flags,item.alias);
+      if (value===undefined) {
+        if (type==='read') value=undefined;
+        else value=isFlag ? lookup(snap.flags,item.alias) : extracted(lookup(snap.regs,item.base),item.width,item.offset);
+      }
+      const bitRange=isFlag?'':(' · '+(item.offset+item.width-1)+'–'+item.offset+' բիթ');
+      const displayed=value===undefined?'':(' = '+(isFlag?sig(value):num(value,item.width)));
+      const row=h('p','cp-access');
+      if (type==='write' && item.upperOnly) { row.textContent='Զրոյացրեց '+item.base.toUpperCase()+'-ի 63–32 բիթերը։ '+item.alias.toUpperCase()+'-ի ստորին 32 բիթերը պահպանվեցին։'; return row; }
+      row.append(h('strong','',type==='read'?'Կարդաց':'Գրեց'),document.createTextNode(' '+item.alias.toUpperCase()+displayed+bitRange+' · '+labelOf(item)));
+      return row;
+    }
+    function populateTip(btn) {
+      const key=btn.dataset.cpFocus, meta=aliases.get(key), isFlag=Object.hasOwn(flags,key);
+      if (!meta && !isFlag) return;
+      const title=h('h4','',key.toUpperCase());
+      const val=h('code','',isFlag?' = '+sig(lookup(snap.flags,key)):' = '+num(extracted(lookup(snap.regs,meta.base),meta.width,meta.offset),meta.width,true));
+      title.append(val);
+      tooltip.replaceChildren(title,h('p','',isFlag?flags[key]:role.get(meta.base)));
+      if (meta) {
+        const views=meta.width===64 ? parts.get(key).slice(1).map(a=>a.toUpperCase()).join(' · ') : 'բիթեր '+(meta.offset+meta.width-1)+'–'+meta.offset;
+        tooltip.append(h('p','cp-tip-parts',meta.width===64?'Մասեր՝ '+views:meta.base.toUpperCase()+'-ի '+views));
+      }
+      const r=matching(reads,key), w=matching(writes,key);
+      for (const item of r) tooltip.append(textLine('read',item,key));
+      for (const item of w) tooltip.append(textLine('write',item,key));
+      if (meta && w.some(i=>i.width===32 && !i.upperOnly)) tooltip.append(h('p','cp-tip-rule','32-բիթանոց գրառումը զրոյացնում է վերին 32 բիթը։'));
+      if (!r.length && !w.length) tooltip.append(h('p','cp-tip-parts',last?'Այս քայլում չի օգտագործվել։':'Քայլ կատարելուց հետո այստեղ կերևա ռեգիստրի մասնակցությունը։'));
+    }
+    function close() {
+      clearTimeout(delay);pinned=false;
+      if(active)active.removeAttribute('aria-describedby');
+      active=null;tooltip.hidden=true;
+    }
+    function show(btn,freeze=false){
+      if (!btn || disposed) return;
+      if (active && active!==btn) active.removeAttribute('aria-describedby');
+      clearTimeout(delay);active=btn;pinned=freeze;
+      populateTip(btn);tooltip.hidden=false;
+      btn.setAttribute('aria-describedby',uid+'-tip');
+      reframe();
+    }
+    const hit=ev=>ev.target.closest && ev.target.closest('[data-cp-focus]');
+    cpu.addEventListener('pointerover',ev=>{
+      const btn=hit(ev);if(ev.pointerType!=='touch' && btn && !pinned && btn!==active)show(btn);
+      if(tooltip.contains(ev.target))clearTimeout(delay);
+    },opts);
+    cpu.addEventListener('pointerout',ev=>{
+      if (pinned || (!hit(ev) && !tooltip.contains(ev.target))) return;
+      if (ev.relatedTarget && ((active && active.contains(ev.relatedTarget)) || tooltip.contains(ev.relatedTarget)))return;
+      if (active && document.activeElement===active) return;
+      clearTimeout(delay);delay=setTimeout(close,120);
+    },opts);
+    cpu.addEventListener('focusin',ev=>{const btn=hit(ev);if(btn)show(btn);},opts);
+    cpu.addEventListener('focusout',ev=>{if (!pinned && hit(ev))close();},opts);
+    cpu.addEventListener('click',ev=>{const btn=hit(ev);if(btn){if(pinned && active===btn)close();else show(btn,true);}},opts);
+    document.addEventListener('pointerdown',ev=>{
+      if (active && !tooltip.contains(ev.target) && !active.contains(ev.target) && !hit(ev))close();
+    },opts);
+    document.addEventListener('keydown',ev=>{if(ev.key==='Escape' && active)close();},opts);
+    window.addEventListener('resize',reframe,opts);
+    window.addEventListener('scroll',reframe,{...opts,capture:true,passive:true});
+    function tags(target, list) {
+      target.replaceChildren();
+      const unique=new Set();
+      for (const item of list) {
+        if (!aliases.has(item.alias) || unique.has(item.alias)) continue;
+        unique.add(item.alias);
+        const b=h('button','cp-tag',item.alias.toUpperCase());
+        b.type='button';b.dataset.cpFocus=item.alias;
+        b.setAttribute('aria-label',item.alias.toUpperCase()+' · '+labelOf(item));
+        if(item.implicit){const mark=h('span','cp-implicit','*');mark.setAttribute('aria-hidden','true');b.append(mark);}
+        target.append(b);
+      }
+      if (!target.children.length) target.append(h('span','cp-empty','—'));
+    }
+    function update(value) {
+      if (disposed) return;
+      const old=active; let sourceName=null, oldGroup=null;
+      if (old) {sourceName=old.dataset.cpFocus;oldGroup=old.parentElement;}
+      snap=value||{};last=instruction(snap.last);
+      const next=instruction(snap.next);
+      const current=last||next;
+      reads=access(last?.reads).concat(access(last?.flagReads||last?.flagsRead).map(x=>({...x,implicit:true})));
+      writes=access(last?.writes).concat(access(last?.flagWrites||last?.flagsWritten).map(x=>({...x,implicit:true})));
+      const opcode=current?.op || (current?.text||'').trim().split(/\s+/)[0];
+      select('.cp-exec b').textContent=opcode ? opcode.toUpperCase() : '—';
+      select('.cp-instr span').textContent=current ? (last?'Քայլ':'Հաջորդ')+(current.line != null?' · տող '+current.line:'') : 'Հրաման';
+      select('.cp-instr code').textContent=current?.text || '—';
+      tags(source,reads);tags(destination,writes);
+      for (const [k,c] of [...bank,...flagCells]){
+        const f=flagCells.has(k);
+        const m=mode(matching(reads,k).length,matching(writes,k).length);
+        const v=f?sig(lookup(snap.flags,k)):short(lookup(snap.regs,k));
+        c.btn.dataset.mode=m;c.mark.textContent=symbol[m];c.value.textContent=v;
+        const full=f?v:num(lookup(snap.regs,k));
+        c.btn.setAttribute('aria-label',k.toUpperCase()+' = '+full+(armode[m]?' · '+armode[m]:''));
+      }
+      const extras=[];
+      if (reads.concat(writes).some(a=>a.implicit && aliases.has(a.alias))) extras.push('* Հրամանն ինքն է ընտրում նշված ռեգիստրը։');
+      const stackReads=last?.stackReads || last?.memoryReads || last?.memory?.reads || [];
+      const stackWrites=last?.stackWrites || last?.memoryWrites || last?.memory?.writes || [];
+      if (stackReads.length||stackWrites.length) extras.push('Հիշողություն · ընթերցում՝ '+stackReads.length+' · գրառում՝ '+stackWrites.length+'։');
+      if (last?.branch?.kind==='conditional') extras.push(last.branch.taken?'Անցման պայմանը կատարվեց։':'Անցման պայմանը չկատարվեց։');
+      if (last?.note) extras.push(last.note);
+      const note=select('.cp-note');note.textContent=extras.join(' ');note.hidden=!extras.length;
+      const status=select('.cp-status');status.textContent=last ? 'Կատարվել է '+(last.text||'')+'։' : '';
+      if (old) {
+        if (cpu.contains(old)) {populateTip(old);reframe();}
+        else if ((oldGroup===source || oldGroup===destination) && sourceName) {
+          const replacement=Array.from(oldGroup.children).find(node=>node.dataset.cpFocus===sourceName);
+          if(replacement)show(replacement,pinned);else close();
+        } else close();
+      }
+    }
+    update({});
+    return {update,dispose(){disposed=true;close();controller.abort();if(cpu.parentNode===root)cpu.remove();}};
+  }
+  window.CampusCPU={mount};
+})();
+
+</script>
+<script>
+/* A local reference palette for an existing NASM editor. No navigation or execution. */
+(() => {
+  'use strict';
+  const mounted = new WeakMap();
+  const BLOCK = 24;
+  let serial = 0;
+  let indexed;
+  const norm = s => String(s ?? '').normalize('NFKC').toLowerCase().trim();
+  function elem(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+  function action(label, cls, handler) {
+    const b = elem('button', cls, label);
+    b.type = 'button';
+    b.addEventListener('click', handler);
+    return b;
+  }
+  function dataIndex() {
+    const db = window.CAMPUS_REFERENCE;
+    if (!db?.entries) return null;
+    if (indexed?.db === db) return indexed;
+    const byName = new Map();
+    const rank = new Map((db.popular || []).map((s, i) => [s, i]));
+    for (const [name, entry] of Object.entries(db.entries)) {
+      byName.set(norm(name), {name, family:name, corpus:norm(entry.search || entry.meaning), rank:rank.get(name) ?? 99999});
+    }
+    for (const [name, info] of Object.entries(db.aliases || {})) {
+      if (db.entries[info[0]]) byName.set(norm(name), {name, family:info[0], corpus:norm(info[1]), rank:99999});
+    }
+    indexed = {db,byName};
+    return indexed;
+  }
+  function matches(ix, query) {
+    const q = norm(query);
+    if (!q) return (ix.db.popular || []).map(k => ix.byName.get(norm(k))).filter(Boolean);
+    const hits = [];
+    // The site's global search supplies its preferred order across equally good hits.
+    const hints = window.CampusCatalog?.suggest?.(q, 12) || [];
+    const priority = new Map(hints.filter(h => h.kind === 'instructions').map((h,i) => [h.name,i]));
+    for (const [lower, item] of ix.byName) {
+      const score = lower === q ? 0 : lower.startsWith(q) ? 1 : lower.includes(q) ? 2 : item.corpus.includes(q) ? 3 : -1;
+      if (score >= 0) hits.push({item,score,rank:priority.get(item.name) ?? 1000 + item.rank});
+    }
+    return hits.sort((a,b) => a.score - b.score || a.rank - b.rank || a.item.name.localeCompare(b.item.name,'en')).map(v=>v.item);
+  }
+  function readCaret(editor, ix) {
+    if (!editor || typeof editor.value !== 'string') return null;
+    const src=editor.value, a=editor.selectionStart ?? 0, b=editor.selectionEnd ?? a;
+    if (a!==b) {
+      const selection=src.slice(a,b).trim();
+      if (/^[a-z][\w]*$/i.test(selection) && ix.byName.has(norm(selection))) return ix.byName.get(norm(selection));
+    }
+    const lineStart=src.lastIndexOf('\n',Math.max(0,a-1))+1;
+    const end=src.indexOf('\n',a);
+    const line=src.slice(lineStart,end<0?src.length:end).split(';',1)[0];
+    const trimmed=line.replace(/^\s*(?:[\w.?@$]+:\s*)+/,'');
+    const prefix=/^(?:(?:rep(?:z|nz|e|ne)?|lock|xacquire|xrelease|bnd|notrack|o(?:16|32|64)|a(?:16|32|64))\s+|\{[^}]+\}\s*)+/i;
+    const op=/^([a-z][\w]*)\b/i.exec(trimmed.trimStart().replace(prefix,''));
+    return op ? ix.byName.get(norm(op[1])) || null : null;
+  }
+  function representativeRows(rows) {
+    const signatures=new Set(), chosen=[];
+    const score=([ops,flags])=>{
+      const f=flags.split(',');
+      return Number(f.includes('ND'))*10+Number(f.includes('NOLONG'))*3+Number(f.includes('APX'))*2+
+        Number(/reg_[a-z]+|mem_offs/.test(ops))*4+Number(/[?|]/.test(ops))*2-Number(/(?:32|64)\b/.test(ops));
+    };
+    for (const row of [...rows].sort((a,b)=>score(a)-score(b))) {
+      const sig=row[0].replace(/(?:8|16|32|64|128|256|512)/g,'n');
+      if (signatures.has(sig)) continue;
+      signatures.add(sig);chosen.push(row);
+      if(chosen.length===3)break;
+    }
+    return chosen;
+  }
+  function mount(root, {editor = null, currentMnemonic} = {}) {
+    if (!root || typeof root.replaceChildren !== 'function') throw new TypeError('Հրամանների որոնման տարրը չի գտնվել։');
+    mounted.get(root)?.dispose();
+    const ix=dataIndex();
+    if(!ix){root.replaceChildren(elem('p','nir-empty','Հրամանների տեղեկատուի տվյալները չեն բեռնվել։'));return {lookup:()=>false,dispose:()=>root.replaceChildren()};}
+    const id='nir-'+(++serial), db=ix.db, ctrl=new AbortController(), signal=ctrl.signal;
+    const box=elem('section','nir-box');box.setAttribute('aria-label','Խմբագրիչի հրամանների տեղեկատու');
+    const head=elem('div','nir-head');const label=elem('label','nir-label','Հրամանների որոնում');label.htmlFor=id+'-q';
+    const field=elem('div','nir-field');const input=elem('input','nir-input');input.id=id+'-q';input.type='search';input.placeholder='Օր.՝ idiv, jnz, գումարում';input.autocomplete='off';input.spellcheck=false;
+    input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');input.setAttribute('aria-haspopup','listbox');input.setAttribute('aria-controls',id+'-list');input.setAttribute('aria-expanded','false');field.append(input);
+    const atCursor=action('','nir-caret',()=>lookup());atCursor.title='Բացել խմբագրիչի ընթացիկ հրամանը (F1)';atCursor.setAttribute('aria-keyshortcuts','F1');
+    const close=action('Փակել','nir-close',()=>collapse(true));close.hidden=true;
+    const actions=elem('div','nir-actions');actions.append(atCursor,close);head.append(label,field,actions);
+    const panel=elem('div','nir-panel');panel.hidden=true;
+    const left=elem('div','nir-left');const count=elem('p','nir-count');count.setAttribute('role','status');
+    const opts=elem('div','nir-options');opts.id=id+'-list';opts.setAttribute('role','listbox');opts.setAttribute('aria-label','Հրամանների որոնման արդյունքները');
+    const more=action('Ցույց տալ հաջորդները','nir-more',()=>{renderUntil(visible+BLOCK);});more.hidden=true;
+    left.append(count,opts,more);
+    const detail=elem('article','nir-detail');detail.tabIndex=-1;detail.setAttribute('aria-label','Ընտրված հրամանի նշանակությունը և գրելաձևերը');
+    panel.append(left,detail);box.append(head,panel);root.replaceChildren(box);
+    let found=[], active=-1, visible=0, frame=0, disposed=false, lastCursor='';
+    function current(){
+      const caret=readCaret(editor,ix);
+      if(caret)return caret;
+      if(typeof currentMnemonic!=='function')return null;
+      const supplied=currentMnemonic();return ix.byName.get(norm(supplied)) || null;
+    }
+    function refreshCursor(){
+      frame=0;if(disposed)return;
+      const item=current(), key=item?.name||'';if(key===lastCursor && atCursor.childElementCount)return;lastCursor=key;
+      atCursor.replaceChildren(elem('span','',key?'Տողի հրամանը՝ '+key:'Տողի հրամանը'),elem('kbd','','F1'));
+      atCursor.disabled=!key;
+    }
+    function scheduleCursor(){if(!frame)frame=requestAnimationFrame(refreshCursor);}
+    function expand(){panel.hidden=false;close.hidden=false;input.setAttribute('aria-expanded','true');}
+    function revealSearch(){
+      requestAnimationFrame(()=>{
+        if(disposed || panel.hidden)return;
+        const top=head.getBoundingClientRect().top, target=Math.round(innerHeight*.48);
+        if(top>target || top<0)window.scrollBy(0,top-target);
+      });
+    }
+    function focusEditorAgain(){
+      if(!editor?.isConnected)return;
+      const r=editor.getBoundingClientRect();
+      editor.focus({preventScroll:r.bottom>0 && r.top<innerHeight});
+    }
+    function collapse(focusEditor){
+      panel.hidden=true;close.hidden=true;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');
+      if(focusEditor)focusEditorAgain();
+    }
+    function selectedData(item){
+      const obj=db.entries[item.family], alias=db.aliases?.[item.name], own=db.common?.[norm(item.name)];
+      const body=own?.meaning || (alias ? [db.condtext?.[item.family],alias[1]].filter(Boolean).join(' '):obj.meaning);
+      const code=own?.example || (alias?alias[2]:obj.example);
+      const mode=own?.example || (!alias && obj.ownExample) ? (item.name==='JCXZ'?32:64) : (alias?.[3]||obj.bits);
+      return {obj,body,code,mode,limit:own?.limits||obj.limits};
+    }
+    function rowView(item,row){
+      const node=elem('div','nir-form');node.append(elem('code','nir-pattern',item.name+(row[0]?' '+row[0]:'')));
+      if(row[1]){const fs=elem('span','nir-tags');for(const tag of row[1].split(',').filter(Boolean)){const badge=elem('abbr','nir-tag',tag);badge.title=db.flags[tag]||tag;fs.append(badge);}node.append(fs);}
+      return node;
+    }
+    function insert(item){
+      if (!editor?.isConnected || editor.disabled || editor.readOnly || typeof editor.setRangeText!=='function')return;
+      const pos=editor.selectionStart ?? editor.value.length;
+      editor.setRangeText(item.name.toLowerCase(),pos,pos,'end');
+      editor.dispatchEvent(new Event('input',{bubbles:true}));
+      focusEditorAgain();refreshCursor();
+    }
+    function showDetail(item){
+      detail.replaceChildren();detail.scrollTop=0;
+      if(!item){detail.append(elem('p','nir-empty','Այս որոնմամբ հրաման չգտնվեց։ Փորձիր ամբողջական անուն կամ հայերեն գործողություն։'));return;}
+      const {obj,body,code,mode,limit}=selectedData(item);
+      const titleRow=elem('div','nir-title-row');const title=elem('h3','nir-title',item.name);titleRow.append(title);
+      const generic=Boolean(obj.alias?.length && item.name===item.family);
+      if(editor && !editor.readOnly && !editor.disabled && !generic){const put=action('Տեղադրել կուրսորի մոտ','nir-insert',()=>insert(item));titleRow.append(put);}
+      detail.append(titleRow,elem('p','nir-meaning',body));
+      if(generic){
+        const row=elem('div','nir-family'); row.append(elem('span','','Պայմանի ձևեր'));
+        for(const name of obj.alias)row.append(action(name,'nir-pick',()=>lookup(name)));
+        detail.append(row);
+      }
+      if(code){const example=elem('section','nir-example');const bar=elem('div','nir-example-header');bar.append(elem('span','','Օրինակ'));if(mode)bar.append(elem('small','','BITS '+mode));const pre=elem('pre');pre.append(elem('code','',code));example.append(bar,pre);detail.append(example);}
+      if(limit){detail.append(elem('h4','nir-sub','Սահմանափակումներ'),elem('p','nir-limit',limit));}
+      if(obj.rows?.length){
+        detail.append(elem('h4','nir-sub','Օպերանդների ձևեր'));
+        for(const row of representativeRows(obj.rows))detail.append(rowView(item,row));
+        const full=elem('details','nir-full'); const summary=elem('summary','','Բոլոր ձևերը ('+obj.rows.length+')');full.append(summary);
+        full.addEventListener('toggle',()=>{
+          if(!full.open||full.childElementCount>1)return;
+          const formList=elem('div','nir-all-forms');formList.tabIndex=0;formList.setAttribute('aria-label','Բոլոր ձևերն ու կոդավորման պայմանները');
+          for(const row of obj.rows)formList.append(rowView(item,row));full.append(formList);
+        });detail.append(full);
+      }
+    }
+    function renderUntil(limit){
+      const end=Math.min(found.length,limit);
+      const frag=document.createDocumentFragment();for(let n=visible;n<end;n++){
+        const item=found[n],b=action(item.name,'nir-option',()=>setActive(n,false));b.setAttribute('role','option');b.tabIndex=-1;b.id=id+'-item-'+n;b.setAttribute('aria-selected',String(n===active));frag.append(b);
+      }
+      opts.append(frag);visible=end;more.hidden=visible>=found.length;
+    }
+    function setActive(n,scroll){
+      if(n<0||n>=found.length)return;
+      opts.children[active]?.setAttribute('aria-selected','false');
+      if(n>=visible)renderUntil(n+BLOCK);
+      active=n;const b=opts.children[n];b.setAttribute('aria-selected','true');input.setAttribute('aria-activedescendant',b.id);
+      if(scroll){const a=b.getBoundingClientRect(),c=opts.getBoundingClientRect();if(a.top<c.top)opts.scrollTop+=a.top-c.top;else if(a.bottom>c.bottom)opts.scrollTop+=a.bottom-c.bottom;}
+      showDetail(found[n]);
+    }
+    function search(){
+      expand();found=matches(ix,input.value);active=-1;visible=0;opts.replaceChildren();opts.scrollTop=0;
+      count.textContent=input.value.trim()?found.length+' արդյունք':'Հաճախ օգտագործվող հրամաններ';renderUntil(BLOCK);
+      if(found.length)setActive(0,false);else{input.removeAttribute('aria-activedescendant');showDetail(null);}
+    }
+    function lookup(word){
+      if(disposed)return false;
+      const item=word?ix.byName.get(norm(word)):current();
+      if(!item){input.value=word||'';search();input.focus({preventScroll:true});return false;}
+      input.value=item.name;search();return true;
+    }
+    input.addEventListener('focus',()=>{if(panel.hidden)search();},{signal});input.addEventListener('input',search,{signal});
+    input.addEventListener('keydown',e=>{
+      if(e.key==='Escape'){e.preventDefault();collapse(true);return;}
+      if(panel.hidden)search();
+      if(!found.length)return;
+      if(['ArrowDown','ArrowUp','PageDown','PageUp'].includes(e.key)){
+        e.preventDefault();const d={ArrowDown:1,ArrowUp:-1,PageDown:8,PageUp:-8}[e.key];setActive(Math.min(found.length-1,Math.max(0,active+d)),true);
+      } else if(e.key==='Enter'){e.preventDefault();detail.focus({preventScroll:true});}
+    },{signal});
+    box.addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target!==input){e.preventDefault();collapse(true);}},{signal});
+    if(editor){
+      for(const name of ['input','click','keyup','select','focus']) editor.addEventListener(name,scheduleCursor,{signal});
+      editor.addEventListener('keydown',e=>{
+        if(e.key==='F1'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();lookup();input.focus({preventScroll:true});revealSearch();}
+        else if(e.altKey&&!e.ctrlKey&&!e.metaKey&&e.key.toLowerCase()==='f'){e.preventDefault();input.focus({preventScroll:true});revealSearch();}
+      },{signal});
+    }
+    refreshCursor();
+    scheduleCursor();
+    const api={lookup,sync:scheduleCursor,dispose(){if(disposed)return;disposed=true;ctrl.abort();if(frame)cancelAnimationFrame(frame);if(mounted.get(root)===api)mounted.delete(root);box.remove();}};
+    mounted.set(root,api);return api;
+  }
+  window.CampusInlineReference=Object.freeze({mount});
+})();
+
+</script>
+<script>
+(() => {
+  'use strict';
+
+  const BASE = 0x10000n;
+  const MAX_SOURCE = 32000, MAX_DATA = 65536, MAX_DEPTH = 128;
+  const NAME = /^[a-z_.?@][\w.$?@]*$/i;
+  const storage = new Map([['db',1],['dw',2],['dd',4],['dq',8]]);
+  const quotes = new Set(["'",'"','`']);
+  const encoder = new TextEncoder();
+  const sectionsOf = new WeakMap();
+  function error(line, message) {
+    const e = new Error(message);
+    e.line = line;
+    throw e;
+  }
+  function stripComment(line) {
+    let quote = '';
+    for (let i=0; i<line.length; i++) {
+      const c=line[i];
+      if (quote) {
+        if (quote==='`' && c==='\\') i++;
+        else if (c===quote) quote='';
+      } else if (quotes.has(c)) quote=c;
+      else if (c===';') return line.slice(0,i);
+    }
+    return line;
+  }
+  function splitValues(s, line) {
+    let quote='', start=0;
+    const result=[];
+    for (let i=0;i<s.length;i++) {
+      const c=s[i];
+      if (quote) {
+        if (quote==='`' && c==='\\') i++;
+        else if (c===quote) quote='';
+      } else if (quotes.has(c)) quote=c;
+      else if (c===',') {result.push(s.slice(start,i).trim());start=i+1;}
+    }
+    if(quote)error(line,'Տվյալների տողի փակող չակերտը բացակայում է։');
+    result.push(s.slice(start).trim());
+    if(result.some(x=>!x))error(line,'Տվյալների ցանկում բացակայում է արժեքը։ Ստուգիր ստորակետերը։');
+    return result;
+  }
+  function number(s) {
+    if (s.length>192) return undefined;
+    const t=s.toLowerCase().replaceAll('_','');
+    let radix=10, digits=t;
+    const p=/^0([xhbqodty])([a-f0-9]+)$/.exec(t);
+    const sf=/^([0-9][a-f0-9]*)([hqxoybdt])$/.exec(t);
+    if(p) {radix=({x:16,h:16,b:2,y:2,o:8,q:8,d:10,t:10})[p[1]];digits=p[2];}
+    else if(sf) {radix=({x:16,h:16,b:2,y:2,o:8,q:8,d:10,t:10})[sf[2]];digits=sf[1];}
+    const valid={2:/^[01]+$/,8:/^[0-7]+$/,10:/^\d+$/,16:/^[0-9a-f]+$/};
+    if(!valid[radix] || !valid[radix].test(digits))return undefined;
+    return BigInt(({2:'0b',8:'0o',10:'',16:'0x'})[radix]+digits);
+  }
+  function literalBytes(s,line) {
+    const q=s[0], out=[], buffer=[];
+    const flush=()=>{ if(buffer.length){for(const byte of encoder.encode(buffer.join('')))out.push(byte);buffer.length=0;} };
+    for(let i=1;i<s.length;i++){
+      const c=s[i];
+      if(c===q){
+        if(i!==s.length-1)error(line,'Տողային արժեքից հետո դիր ստորակետ կամ ավարտիր տողը։');
+        flush();return Uint8Array.from(out);
+      }
+      if(q!=='`' || c!=='\\'){buffer.push(c);continue;}
+      const e=s[++i];
+      if(e===undefined)break;
+      const simple={a:7,b:8,t:9,n:10,v:11,f:12,r:13,e:27,"'":39,'"':34,'`':96,'\\':92};
+      flush();
+      if(Object.hasOwn(simple,e)){out.push(simple[e]);continue;}
+      if(/[0-7]/.test(e)){
+        let digits=e;
+        while(digits.length<3 && /[0-7]/.test(s[i+1]||' '))digits+=s[++i];
+        out.push(parseInt(digits,8)&255);continue;
+      }
+      if(e==='x'||e==='u'||e==='U'){
+        const max=e==='x'?2:e==='u'?4:8;
+        const hex=new RegExp('^[0-9a-fA-F]{'+(e==='x'?'1,2':String(max))+'}').exec(s.slice(i+1));
+        if(!hex)error(line,'Սխալ 16-ական escape՝ տվյալների տողում։');
+        const n=parseInt(hex[0],16);i+=hex[0].length;
+        if(e==='x'){out.push(n);continue;}
+        if(n>0x10ffff || (n>=0xd800 && n<=0xdfff))error(line,'Unicode կոդակետը վավեր չէ։');
+        out.push(...encoder.encode(String.fromCodePoint(n)));continue;
+      }
+      error(line,'Այս backtick տողում չճանաչված escape կա՝ \\'+e+'։');
+    }
+    error(line,'Տվյալների տողի փակող չակերտը բացակայում է։');
+  }
+  // Each expression term is either an integer or an identifier; signed first term is allowed.
+  function terms(expr, line) {
+    const input=expr.trim(); const out=[];
+    let i=0, sign=1n;
+    const white=()=>{while(i<input.length && /\s/.test(input[i]))i++;};
+    if(!input)error(line,'Թվային արտահայտությունը դատարկ է։');
+    if(input[i]==='+'||input[i]==='-'){if(input[i++]==='-')sign=-1n;white();}
+    while(i<input.length) {
+      const start=i;
+      while(i<input.length && (/[\w.$?@]/.test(input[i])))i++;
+      if(i===start)error(line,'Աջակցվում են թիվ, պիտակ, $, $$ և գումարում կամ հանում։');
+      const raw=input.slice(start,i);
+      const n=number(raw);
+      if(n===undefined && !NAME.test(raw) && raw!=='$' && raw!=='$$')error(line,'Չճանաչված թիվ կամ պիտակ՝ '+raw+'։');
+      out.push({raw,n,sign});
+      white(); if(i===input.length)break;
+      if(input[i]!=='+' && input[i]!=='-')error(line,'Թվերի և պիտակների միջև սպասվում է + կամ −։');
+      sign=input[i++]==='-'?-1n:1n;
+      white();if(i===input.length)error(line,'Արտահայտության վերջին օպերանդը բացակայում է։');
+    }
+    if(!out.length)error(line,'Արտահայտության օպերանդը բացակայում է։');
+    return out;
+  }
+  const qualify=(name,scope)=>name.startsWith('.') && scope ? scope+name : name;
+
+  function lookup(symbols, token, scope='') {
+    if(!(symbols instanceof Map) || typeof token!=='string')return undefined;
+    try {
+      const tt=terms(token,0);
+      if(!tt.some(t=>t.n===undefined))return undefined;
+      let result=0n;
+      const reloc=sectionsOf.get(symbols), coefficients=new Map();
+      for(const t of tt){
+        const name=qualify(t.raw,scope);
+        const value=t.n===undefined?symbols.get(name):t.n;
+        if(t.n===undefined && reloc?.has(name)){
+          const s=reloc.get(name);
+          coefficients.set(s,(coefficients.get(s)||0n)+t.sign);
+        }
+        if(value===undefined)return undefined;
+        result+=t.sign*value;
+      }
+      const nonzero=[...coefficients.values()].filter(x=>x!==0n);
+      if(nonzero.length>1 || (nonzero.length===1 && nonzero[0]!==1n))return undefined;
+      return result;
+    } catch(_){return undefined;}
+  }
+  function resolveLEA(operand,symbols,scope=''){
+    if(typeof operand!=='string')return undefined;
+    const b=/^\s*\[\s*(?:(?:rel|abs)\s+)?([^\[\]]+)\]\s*$/i.exec(operand);
+    return b?lookup(symbols,b[1],scope):undefined;
+  }
+
+  function parse(source) {
+    if(typeof source!=='string'||source.length>MAX_SOURCE)error(0,'Ծրագիրը պետք է տեղավորվի 32 000 նիշում։');
+    const rows=source.split(/\r\n|\n|\r/), lines=rows.map(()=>null);
+    const globals=new Set(), dataLabels=new Set(), symbols=new Map(), defs=new Map(), declared=new Set();
+    const dataSections=new Map(), locations=[], scopes=[], equations=[];
+    let section='.text', scope='', length=0;
+    function sectionData(s){
+      if(!dataSections.has(s))dataSections.set(s,{length:0,start:0,records:[]});
+      return dataSections.get(s);
+    }
+    function addName(raw,line,kind,expr){
+      if(raw.startsWith('.')&&!scope)error(line,'Տեղային պիտակից առաջ նշիր հիմնական պիտակը։');
+      const name=qualify(raw,scope);
+      if(declared.has(name))error(line,'Այս անունն արդեն սահմանված է՝ '+name+'։');
+      declared.add(name);
+      if(kind!=='equ' && !raw.startsWith('.'))scope=raw;
+      if(kind==='text')return;
+      if(kind==='data'){const pos=sectionData(section).length;defs.set(name,{kind,section,pos,line});dataLabels.add(name);}
+      else {
+        const pos=dataSections.has(section)?dataSections.get(section).length:0;
+        const def={kind,section,pos,line,scope,terms:terms(expr,line)};
+        defs.set(name,def);equations.push(name);
+      }
+    }
+    function emit(width,args,line){
+      const sec=sectionData(section);
+      for(const item of splitValues(args,line)){
+        const offset=sec.length;
+        const content=quotes.has(item[0])?literalBytes(item,line):null;
+        const bytes=content?Math.ceil(content.length/width)*width:width;
+        if(length+bytes>MAX_DATA)error(line,'Լաբորատորիայի տվյալները կարող են զբաղեցնել մինչև 65 536 բայթ։');
+        if(bytes)sec.records.push({offset,width,content,terms:content?null:terms(item,line),scope,line});
+        sec.length+=bytes;length+=bytes;
+      }
+    }
+    for(let i=0;i<rows.length;i++){
+      let s=stripComment(rows[i]).trim();
+      scopes.push(scope);
+      if(!s)continue;
+      const directive=/^\[\s*(.*?)\s*\]$/.exec(s)?.[1]||s;
+      const sec=/^(?:section|segment)\s+(\S+)(?:\s+(.+))?$/i.exec(directive);
+      if(sec){
+        const name=sec[1];
+        if(name!=='.text' && name!=='.data' && name!=='.rodata' && name!=='.note.GNU-stack')error(i,'Այս լաբորատորիան աջակցում է .text, .data և .rodata բաժինները։');
+        if(sec[2] && name!=='.note.GNU-stack')error(i,'Այս լաբորատորիայում բաժինը նշիր առանց լրացուցիչ հատկանիշների։');
+        section=name;if(name==='.data'||name==='.rodata')sectionData(name);
+        continue;
+      }
+      if(/^bits\s+64$/i.test(directive)||/^default\s+(rel|abs)$/i.test(directive))continue;
+      const global=/^global\s+(.+)$/i.exec(directive);
+      if(global){
+        const names=splitValues(global[1],i);
+        for(const name of names){if(!NAME.test(name))error(i,'GLOBAL-ի համար նշիր վավեր սիմվոլի անուն։');globals.add(name);}
+        continue;
+      }
+      const label=/^([a-z_.?@][\w.$?@]*):\s*/i.exec(s);
+      let raw=label?label[1]:null;
+      if(label)s=s.slice(label[0].length).trim();
+      const noColon=!raw && /^([a-z_.?@][\w.$?@]*)\s+(?=(?:equ|db|dw|dd|dq)\b)/i.exec(s);
+      if(noColon){raw=noColon[1];s=s.slice(noColon[0].length).trim();}
+      if(raw && /^equ\b/i.test(s)){
+        addName(raw,i,'equ',s.slice(3));continue;
+      }
+      if(section==='.note.GNU-stack')error(i,'Այս բաժնում ուսումնական մոդելը հրամաններ կամ տվյալներ չի ընդունում։');
+      if(section==='.text'){
+        if(raw)addName(raw,i,'text');
+        scopes[i]=scope;lines[i]=stripComment(rows[i]);continue;
+      }
+      if(raw)addName(raw,i,'data');
+      scopes[i]=scope;
+      if(!s)continue;
+      const op=/^(\S+)(?:\s+([\s\S]+))?$/.exec(s);
+      const width=storage.get(op[1].toLowerCase());
+      if(!width)error(i,'Տվյալների բաժնում օգտագործիր DB, DW, DD, DQ կամ EQU։ Չճանաչված է՝ '+op[1]+'։');
+      locations[i]=sectionData(section).length;
+      emit(width,op[2]||'',i);
+    }
+    let baseOffset=0;
+    for(const sec of dataSections.values()){sec.start=baseOffset;baseOffset+=sec.length;}
+    for(const [name,def] of defs)if(def.kind==='data'){
+      symbols.set(name,BASE+BigInt(dataSections.get(def.section).start+def.pos));
+    }
+    const visiting=new Set(), relocation=new Map();
+    for (const [name,d] of defs) if (d.kind==='data') relocation.set(name,d.section);
+    function evaluate(parts,location,level) {
+      let value=0n;
+      const sectionTerms=new Map();
+      for(const t of parts){
+        let relative=null;
+        let part=t.n;
+        if(part===undefined){
+          if(t.raw==='$'||t.raw==='$$'){
+            const sec=dataSections.get(location.section);
+            if(!sec)error(location.line,'Լաբորատորիայում $ կամ $$ հասցեները հաշվվում են .data և .rodata բաժիններում։');
+            relative=location.section;
+            part=BASE+BigInt(sec.start+(t.raw==='$'?location.pos:0));
+          }else{
+            const name=qualify(t.raw,location.scope);
+            if(!defs.has(name))error(location.line,'Անհայտ տվյալ կամ հաստատուն՝ '+name+'։');
+            if(visiting.has(name))error(location.line,'EQU սահմանումները շղթայով վերադառնում են '+name+' անունին։');
+            part=resolveName(name,level+1);relative=relocation.get(name);
+          }
+        }
+        value+=t.sign*part;
+        if(relative)sectionTerms.set(relative,(sectionTerms.get(relative)||0n)+t.sign);
+      }
+      const deps=[...sectionTerms].filter(([,count])=>count!==0n);
+      if(deps.length>1 || (deps.length===1 && deps[0][1]!==1n))error(location.line,'Այս արտահայտության հասցեները չեն կազմում մեկ բաժնում հաշվվող վավեր շեղում։');
+      return {value,relative:deps[0]?.[0]};
+    }
+    function resolveName(name,level){
+      if(symbols.has(name))return symbols.get(name);
+      const def=defs.get(name);
+      if(level>=MAX_DEPTH)error(def.line,'EQU սահմանումների կախվածությունը չափազանց խորն է։');
+      visiting.add(name);
+      const {value,relative}=evaluate(def.terms,def,level);
+      if(relative)relocation.set(name,relative);
+      visiting.delete(name);symbols.set(name,value);return value;
+    }
+    for(const name of equations)resolveName(name,0);
+    const data=new Uint8Array(length);
+    for(const [s,sec] of dataSections){
+      for(const rec of sec.records){
+        const at=sec.start+rec.offset;
+        if(rec.content){data.set(rec.content,at);continue;}
+        const location={section:s,pos:locations[rec.line],scope:rec.scope,line:rec.line};
+        let n=BigInt.asUintN(8*rec.width,evaluate(rec.terms,location,0).value);
+        for(let i=0;i<rec.width;i++){data[at+i]=Number(n&255n);n>>=8n;}
+      }
+    }
+    function readBytes(address,count){
+      if(typeof address!=='bigint'||typeof count!=='bigint'||count<0n)return null;
+      if(count===0n)return data.subarray(0,0);
+      const offset=address-BASE;
+      if(offset<0n||offset+count>BigInt(data.length))return null;
+      return data.subarray(Number(offset),Number(offset+count));
+    }
+    sectionsOf.set(symbols,relocation);
+    return {base:BASE,data,bytes:data,lines,text:lines.map(x=>x??'').join('\n'),symbols,dataLabels,globals,scopes,readBytes};
+  }
+  window.CampusLabData={parse,prepare:parse,stripComment,lookup,resolveLEA};
+})();
+
+</script>
+<script>
+(() => {
+  'use strict';
+
   const NAMES = ['rax','rbx','rcx','rdx','rsi','rdi','rbp','rsp','r8','r9','r10','r11','r12','r13','r14','r15'];
   const SHORT = ['a','b','c','d'];
   const REGS = new Map();
@@ -828,13 +2254,30 @@ window.CAMPUS_DATA = {"dependentExamples":["# NixOS\nnix-shell -p nasm binutils 
     OF:'Նշանով թվի գերլցում', PF:'Ստորին բայթի մեկ բիթերի քանակը զույգ է', AF:'Փոխանցում կամ փոխառություն 3-րդ բիթից'
   };
   const presets = {
+    hello:{title:'Barev! · գրել էկրանին',source:`section .data
+    msg db "Barev!", 10
+    len equ $ - msg
+
+section .text
+    global _start
+
+_start:
+    mov eax, 1      ; write
+    mov edi, 1      ; էկրանին
+    lea rsi, [rel msg]
+    mov edx, len
+    syscall
+
+    mov eax, 60     ; exit
+    xor edi, edi    ; ավարտել 0 կոդով
+    syscall`},
     sum:{title:'Գումար՝ 1-ից 5',source:'; Գումարը կկուտակվի RAX-ում։\nxor eax, eax\nmov ecx, 5\n\nnext_number:\n    add eax, ecx\n    dec ecx\n    jnz next_number'},
     division:{title:'Բաժանում և մնացորդ',source:'; −17 / 5. քանորդը RAX-ում, մնացորդը՝ RDX-ում։\nmov rax, -17\ncqo\nmov ecx, 5\nidiv rcx'},
     signed:{title:'Նշանով և առանց նշանի',source:'; Նույն բիթերը՝ երկու մեկնաբանությամբ։\nmov al, -1\ncmp al, 1\n\nsetl bl    ; signed.   −1 < 1\nsetb dl    ; unsigned. 255 < 1'},
     bits:{title:'Ռեգիստրի մասերը',source:'mov rax, 0x1122334455667788\nmov al, 0xAA   ; փոխում է ցածր բայթը\nmov ah, 0xBB   ; փոխում է հաջորդ բայթը\nmov ax, 0xCCDD\nmov eax, 1     ; վերևի 32 բիթերը դառնում են զրո'},
     stack:{title:'Կանչ և վերադարձ',source:'mov eax, 6\ncall square\njmp done\n\nsquare:\n    imul eax, eax\n    ret\n\ndone:'}
   };
-  const basic = new Set(('mov movzx movsx movsxd xchg add adc sub sbb cmp and or xor test inc dec neg not shl sal shr sar mul imul div idiv cbw cwde cdqe cwd cdq cqo clc stc cmc jmp jrcxz jecxz loop loope loopz loopne loopnz nop push pop call ret syscall').split(' '));
+  const basic = new Set(('mov lea movzx movsx movsxd xchg add adc sub sbb cmp and or xor test inc dec neg not shl sal shr sar mul imul div idiv cbw cwde cdqe cwd cdq cqo clc stc cmc jmp jrcxz jecxz loop loope loopz loopne loopnz nop push pop call ret syscall').split(' '));
   const conditions = {
     o:'o', no:'no', b:'b', c:'b', nae:'b', ae:'ae', nb:'ae', nc:'ae', z:'e', e:'e',
     nz:'ne', ne:'ne', be:'be', na:'be', a:'a', nbe:'a', s:'s', ns:'ns', p:'p',
@@ -868,13 +2311,13 @@ window.CAMPUS_DATA = {"dependentExamples":["# NixOS\nnix-shell -p nasm binutils 
     else return null;
     return (match[1]==='-'?-1n:1n)*BigInt(val);
   }
-  function state() {
+  function state(program) {
     const regs = Object.fromEntries(NAMES.map(r => [r,0n])); regs.rsp=0x1000n;
-    return {regs,flags:Object.fromEntries(flags.map(f=>[f,0])), pc:0, steps:0, done:false,
-      stack:new Map(), note:'', last:null, error:null, touched:new Set()};
+    return {regs,flags:Object.fromEntries(flags.map(f=>[f,0])), pc:program?.entry??0, steps:0, done:false,
+      output:[], outputBytes:0, outputDropped:0, lastSyscall:null, stack:new Map(), note:'', last:null, error:null, touched:new Set()};
   }
   function read(st, arg) {
-    return arg.type==='imm' ? arg.val : u(st.regs[arg.base] >> BigInt(arg.offset),arg.width);
+    return (arg.type==='imm'||arg.type==='address') ? arg.val : u(st.regs[arg.base] >> BigInt(arg.offset),arg.width);
   }
   function write(st, arg, val) {
     const n=arg.width, off=BigInt(arg.offset), piece=u(val,n);
@@ -913,22 +2356,27 @@ window.CAMPUS_DATA = {"dependentExamples":["# NixOS\nnix-shell -p nasm binutils 
   const acc={8:'al',16:'ax',32:'eax',64:'rax'}, hi={8:'ah',16:'dx',32:'edx',64:'rdx'};
   function compile(source) {
     if(source.length>32000) fail('Ծրագիրը պետք է տեղավորվի 32 000 նիշում։');
-    const code=[], labels=new Map(); let scope='';
-    const ident=/^(?:[A-Za-z_][\w.$]*|\.[\w.$]+)$/;
+    const loader=window.CampusLabData, image=loader?.prepare(source);
+    const code=[], labels=new Map(), globals=image?.globals||new Set(); let scope='';
+    const ident=/^[a-z_.?@][\w.$?@]*$/i;
     function local(name){return name.startsWith('.')?scope+name:name;}
-    const lines=source.split(/\r?\n/);
+    const lines=image?.lines??source.split(/\r?\n/);
     for(let i=0;i<lines.length;i++) {
-      let line=lines[i].replace(/'(?:[^']*)'|;.*/g, part=>part.startsWith(';')?'':part).trim();
+      if(lines[i]==null)continue;
+      let line=(loader?loader.stripComment(lines[i]):lines[i].replace(/'(?:[^']*)'|;.*/g, part=>part.startsWith(';')?'':part)).trim();
       if (!line) continue;
       try {
-        const l=/^([A-Za-z_.][\w.$]*):/.exec(line);
+        scope=image?.scopes?.[i]??scope;
+        const l=/^([a-z_.?@][\w.$?@]*):/i.exec(line);
         if(l) {
           if(!l[1].startsWith('.')) scope=l[1];
           else if(!scope) fail('Տեղային պիտակից առաջ նշիր հիմնական պիտակ։');
-          const key=local(l[1]); if(labels.has(key)) fail('Այս պիտակն արդեն հայտարարված է՝ '+l[1]);
+          const key=local(l[1]); if(labels.has(key)||image?.symbols.has(key)) fail('Այս պիտակն արդեն հայտարարված է՝ '+l[1]);
           labels.set(key,code.length); line=line.slice(l[0].length).trim(); if(!line) continue;
         }
-        if(/^(?:bits\s+64|section\s+\.text|segment\s+\.text|default\s+rel|global\s+[A-Za-z_][\w.$]*)$/i.test(line)) continue;
+        const globalDirective=/^global\s+([A-Za-z_][\w.$]*)$/i.exec(line);
+        if(globalDirective){globals.add(globalDirective[1]);continue;}
+        if(/^(?:bits\s+64|section\s+\.text|segment\s+\.text|default\s+rel)$/i.test(line)) continue;
         const parts=/^(\S+)(?:\s+(.+))?$/.exec(line);
         const op=parts[1].toLowerCase(), c=cc(op);
         if(!basic.has(op)&&!c) fail('Այս լաբորատորիայում հասանելի չէ՝ '+parts[1]+'։ Աջակցվող հրամանները նշված են ներքևում։');
@@ -950,11 +2398,16 @@ window.CAMPUS_DATA = {"dependentExamples":["# NixOS\nnix-shell -p nasm binutils 
             if(!ident.test(a)) fail('Անցման համար օգտագործիր պիտակի անուն։');
             args.push({type:'label',name:local(a)}); continue;
           }
-          let rr=REGS.get(a.toLowerCase());
+          if(op==='lea' && args.length===1){
+            const val=image?loader.resolveLEA(a,image.symbols,scope):undefined;
+            if(typeof val!=='bigint') fail('LEA-ի համար օգտագործիր տվյալների հայտարարված պիտակ՝ [rel msg], [msg] կամ [msg + 1]։');
+            args.push({type:'address',val,name:a});continue;
+          }
+          const rr=REGS.get(a.toLowerCase());
           if(rr) {args.push(rr);continue;}
-          const val=literal(a);
-          if(val!==null) {args.push({type:'imm',val});continue;}
-          fail('Չճանաչված օպերանդ՝ '+a+'։ Լաբորատորիան ընդունում է ռեգիստրներ և թվային հաստատուններ։');
+          const val=literal(a)??(image?loader.lookup(image.symbols,a,scope):undefined);
+          if(typeof val==='bigint') {args.push({type:'imm',val});continue;}
+          fail('Չճանաչված օպերանդ՝ '+a+'։ Օգտագործիր ռեգիստր, թվային արժեք, հայտարարված պիտակ կամ EQU հաստատուն։');
         }
         const count=branch?1:noargs.has(op)?0:unary.has(op)||c?.[0]==='set'?1:2;
         if(op==='imul' ? args.length<1||args.length>3 : args.length!==count) fail('Ստուգիր '+op.toUpperCase()+' հրամանի օպերանդների քանակը։');
@@ -969,6 +2422,12 @@ window.CAMPUS_DATA = {"dependentExamples":["# NixOS\nnix-shell -p nasm binutils 
       }
     }
     if(!code.length) fail('Գրիր առնվազն մեկ հրաման։');
+    code.entry=0;
+    if(globals.has('_start')){
+      if(!labels.has('_start')||labels.get('_start')>=code.length) fail('GLOBAL _start-ի համար կոդում պետք է լինի _start պիտակ՝ կատարվող հրամանով։');
+      code.entry=labels.get('_start');
+    }
+    code.image=image;
     return code;
   }
   function validate(op,args,c,branch) {
@@ -983,6 +2442,9 @@ window.CAMPUS_DATA = {"dependentExamples":["# NixOS\nnix-shell -p nasm binutils 
       need(a.val>=-(1n<<31n)&&a.val<(1n<<31n),'PUSH-ի թվային օպերանդը պետք է տեղավորվի signed 32 բիթում։');return;
     }
     need(isreg(a),'Առաջին օպերանդի համար նշիր ռեգիստր։');
+    if(op==='lea'){
+      need(a.width>=16&&b?.type==='address','LEA-ի նպատակակետը 16, 32 կամ 64 բիթանոց ռեգիստր է, աղբյուրը՝ տվյալների պիտակի հասցեն։');return;
+    }
     if(op==='push'||op==='pop') {need(a.width===64,'Լաբորատորիայի ստեկն ընդունում է 64-բիթանոց ռեգիստրներ։');return;}
     if(c?.[0]==='set') {need(a.width===8,'SETcc-ի նպատակակետն այստեղ 8-բիթանոց ռեգիստր է։');return;}
     if(!b) return;
@@ -1013,6 +2475,31 @@ window.CAMPUS_DATA = {"dependentExamples":["# NixOS\nnix-shell -p nasm binutils 
     if(!st.stack.has(p)) fail('RSP-ն չի ցույց տալիս այս ծրագրի ստեկում պահված արժեք։');
     const v=st.stack.get(p); st.stack.delete(p);write(st,reg('rsp'),p+8n);return v;
   }
+  const outputLimit=64*1024;
+  function linuxWrite(st,image,next) {
+    const {rdi,rsi:address,rdx:count}=st.regs, fd=Number(u(rdi,32));
+    let result;
+    if(fd!==1&&fd!==2) result=-9n; // EBADF
+    else if(count===0n) result=0n;
+    else {
+      const bytes=image?.readBytes(address,count);
+      if(!bytes) result=-14n; // EFAULT in the lab's mapped data image
+      else {
+        result=BigInt(bytes.length);
+        const keep=Math.min(bytes.length,outputLimit-st.outputBytes);
+        if(keep){st.output.push({fd,bytes:bytes.slice(0,keep)});st.outputBytes+=keep;}
+        st.outputDropped+=bytes.length-keep;
+      }
+    }
+    // Use instruction indices for code addresses, as with CALL. Linux user mode has IF set.
+    let flagsValue=0x202n;
+    for(const [name,bit] of [['CF',0],['PF',2],['AF',4],['ZF',6],['SF',7],['OF',11]]){
+      if(st.flags[name]===1)flagsValue|=1n<<BigInt(bit);
+    }
+    const returnIndex=BigInt(next);
+    write(st,reg('rcx'),returnIndex);write(st,reg('r11'),flagsValue);write(st,reg('rax'),result);
+    st.lastSyscall={number:1,fd,address,count,result,returnIndex,flagsValue};
+  }
   function step(st,code) {
     if(st.done||st.error) return;
     if(st.steps>=10000) fail('Կատարվել է 10 000 քայլ։ Ստուգիր ցիկլի ավարտի պայմանը և վերագործարկիր։');
@@ -1026,7 +2513,7 @@ window.CAMPUS_DATA = {"dependentExamples":["# NixOS\nnix-shell -p nasm binutils 
       else if(yes) write(st,a,y);
       else if(a.width===32) write(st,a,x); // A 32-bit CMOV zero-extends even when the move is skipped.
     } else switch(op) {
-      case 'mov':case 'movzx':write(st,a,y);break;
+      case 'mov':case 'movzx':case 'lea':write(st,a,y);break;
       case 'movsx':case 'movsxd':write(st,a,s(y,b.width));break;
       case 'xchg':write(st,a,y);write(st,b,x);break;
       case 'add':case 'adc':case 'sub':case 'sbb':case 'cmp': {
@@ -1043,7 +2530,8 @@ window.CAMPUS_DATA = {"dependentExamples":["# NixOS\nnix-shell -p nasm binutils 
       case 'neg':write(st,a,arith(st,n,0n,x,true));break;
       case 'not':write(st,a,~x);break;
       case 'shl':case 'sal':case 'shr':case 'sar':{
-        const count=Number(y & (n===64?63n:31n));if(!count)break;
+        const count=Number(y & (n===64?63n:31n));
+        if(!count){if(n===32)write(st,a,x);break;}
         const sh=BigInt(count), left=op==='shl'||op==='sal';
         const val=u(left?x<<sh:op==='sar'?s(x,n)>>sh:x>>sh,n);
         st.flags.CF=count>=n&&op!=='sar'?null:Number((left?x>>BigInt(n-count):s(x,n)>>BigInt(count-1))&1n);
@@ -1092,8 +2580,12 @@ window.CAMPUS_DATA = {"dependentExamples":["# NixOS\nnix-shell -p nasm binutils 
         next=Number(stackPop(st));break;
       }
       case 'syscall':{
-        if(st.regs.rax!==60n)fail('Լաբորատորիան մոդելավորում է միայն Linux x86-64 exit(60) համակարգային կանչը։');
-        next=code.length;st.note='exit('+Number(st.regs.rdi&255n)+')';break;
+        if(st.regs.rax===1n) linuxWrite(st,code.image,next);
+        else if(st.regs.rax===60n){
+          const exitCode=Number(st.regs.rdi&255n);
+          st.lastSyscall={number:60,exitCode};next=code.length;st.note='exit('+exitCode+')';
+        } else fail('Լաբորատորիան մոդելավորում է Linux x86-64 write (RAX=1) և exit (RAX=60) համակարգային կանչերը։');
+        break;
       }
     }
     st.last=line;st.pc=next;st.steps++;st.done=next>=code.length;
@@ -1110,10 +2602,22 @@ window.CAMPUS_DATA = {"dependentExamples":["# NixOS\nnix-shell -p nasm binutils 
       </div>
       <div class="nl-actions">
         <button class="nl-step" type="button"><span aria-hidden="true">▸│</span> Մեկ քայլ</button>
+        <button class="nl-play" type="button" aria-pressed="false">Դանդաղ կատարել</button>
         <button class="nl-run" type="button"><span aria-hidden="true">▶</span> Կատարել</button>
         <button class="nl-reset" type="button"><span aria-hidden="true">↺</span> Սկզբից</button>
       </div>
+      <section class="nl-console" aria-label="Ծրագրի ելք" hidden>
+        <div class="nl-console-head"><h3>Ծրագրի ելք</h3><span class="nl-output-count"></span></div>
+        <div class="nl-stream"><span>stdout</span><pre class="nl-output-text" aria-label="Ստանդարտ ելք"></pre></div>
+        <div class="nl-stream nl-stderr" hidden><span>stderr</span><pre class="nl-error-text" aria-label="Սխալների հոսք"></pre></div>
+        <p class="nl-output-limit" hidden></p>
+      </section>
     </section>
+    <div class="nl-help-slot"></div>
+    <div class="nl-status" role="status" aria-live="polite"><span class="nl-dot" aria-hidden="true"></span><span class="nl-status-text"></span></div>
+    <div class="nl-cpu-slot"></div>
+  </div>
+  <details class="nl-inspect"><summary>Ռեգիստրների ամբողջական արժեքները և դրոշները</summary>
     <section class="nl-state" aria-label="CPU-ի վիճակ">
       <div class="nl-panehead"><span>Ռեգիստրներ</span><select class="nl-format" aria-label="Թվերի ցուցադրման ձև"><option value="hex">HEX · 16-ական</option><option value="unsigned">DEC · առանց նշանի</option><option value="signed">DEC · նշանով</option></select></div>
       <div class="nl-reglist"></div>
@@ -1122,11 +2626,11 @@ window.CAMPUS_DATA = {"dependentExamples":["# NixOS\nnix-shell -p nasm binutils 
       <div class="nl-flags"></div>
       <div class="nl-stack" hidden></div>
     </section>
-  </div>
-  <div class="nl-status" role="status" aria-live="polite"><span class="nl-dot" aria-hidden="true"></span><span class="nl-status-text"></span></div>
+  </details>
   <details class="nl-support"><summary>Լաբորատորիայի հրամաններն ու պայմանները</summary>
-    <p>Կատարումը սկսվում է առաջին հրամանից։ Սկզբում բոլոր դիտարկվող դրոշները և ընդհանուր ռեգիստրները զրո են՝ բացի RSP-ից (0x1000)։ Ձախ գծանշումը ցույց է տալիս հաջորդ հրամանը, իսկ ռեգիստրի ընդգծումը՝ վերջին քայլի գրառումը։ Դրոշի հարցականը նշանակում է, որ հրամանից հետո դրա արժեքն անորոշ է։</p>
-    <p><b>Տվյալներ և թվաբանություն</b><br><code>MOV MOVZX MOVSX MOVSXD XCHG ADD ADC SUB SBB INC DEC NEG MUL IMUL DIV IDIV CBW CWDE CDQE CWD CDQ CQO</code></p>
+    <p>Եթե հայտարարված է <code>global _start</code>, կատարումը սկսվում է <code>_start:</code> պիտակից։ Մնացած օրինակներում այն սկսվում է առաջին հրամանից։ Սկզբում դիտարկվող դրոշները և ընդհանուր ռեգիստրները զրո են՝ բացի RSP-ից (0x1000)։ Խմբագրիչի գծանշումը ցույց է տալիս հաջորդ հրամանը, իսկ CPU-ի պատկերը՝ նախորդ քայլում կարդացած և գրված ռեգիստրները։ Դրոշի հարցականը նշանակում է, որ հրամանից հետո դրա արժեքն անորոշ է։</p>
+    <p><b>Տվյալներ և թվաբանություն</b><br><code>LEA MOV MOVZX MOVSX MOVSXD XCHG ADD ADC SUB SBB INC DEC NEG MUL IMUL DIV IDIV CBW CWDE CDQE CWD CDQ CQO</code></p>
+    <p><b>Տեքստի արտածում</b><br><code>section .data</code> կամ <code>section .rodata</code> բաժնում կարող ես գրել <code>msg db "Barev!", 10</code> և <code>len equ $ - msg</code>։ <code>lea rsi, [rel msg]</code>-ը հասցեն դնում է RSI-ում։ Linux x86-64-ի <code>write</code> կանչի համար RAX-ում գրիր 1, RDI-ում՝ ելքի համարը (1՝ stdout, 2՝ stderr), RSI-ում՝ հասցեն, RDX-ում՝ բայթերի քանակը։ <code>syscall</code>-ից հետո ելքը երևում է խմբագրիչի տակ, իսկ RAX-ը ցույց է տալիս գրված բայթերի քանակը կամ բացասական սխալի կոդը։</p>
     <p><b>Բիթեր և պայմաններ</b><br><code>AND OR XOR NOT SHL SAL SHR SAR CMP TEST CLC STC CMC Jcc SETcc CMOVcc</code>։ <code>cc</code>-ի փոխարեն դիր պայմանի վերջածանցը, օրինակ՝ <code>je</code>, <code>setl</code> կամ <code>cmova</code>։</p>
     <p><b>Անցումներ և ստեկ</b><br><code>JMP JRCXZ JECXZ LOOP LOOPE LOOPZ LOOPNE LOOPNZ PUSH POP CALL RET NOP</code>։ Ստեկի բջիջը 8 բայթ է։ CALL-ի վերադարձի արժեքն այստեղ հրամանի ինդեքս է։ Ծրագիրը կարող է ավարտվել վերջին հրամանով, արտաքին RET-ով կամ Linux x86-64 <code>exit(60)</code>-ով։</p>
     <p>Օպերանդների համար կարող ես օգտագործել ռեգիստրներ, անմիջական թվեր և անցման պիտակներ, ներառյալ NASM-ի տեղային պիտակները։ Օրինակ՝ <code>mov al, 0b1010</code>։ Հիշողության ընդհանուր հասցեավորումը, SIMD հրամանները և այլ համակարգային կանչերը հասանելի են տեղական NASM միջավայրում։ Մեկ փորձը սահմանափակված է 10 000 կատարված հրամանով։</p>
@@ -1138,7 +2642,18 @@ window.CAMPUS_DATA = {"dependentExamples":["# NixOS\nnix-shell -p nasm binutils 
   }
   const mounts=new WeakMap();
   let active=null;
-  function render(root,preset='sum') {
+  const sessionKey='nasm-atlas:step-lab:v2';
+  let draft={selection:'sum', custom:null}, suspended=null;
+  try {
+    const saved=JSON.parse(sessionStorage.getItem(sessionKey));
+    if(saved && (Object.hasOwn(presets,saved.selection)||saved.selection==='custom')
+      && (saved.custom===null || (typeof saved.custom==='string'&&saved.custom.length<=32000))) draft=saved;
+  } catch { /* A local HTML file may have storage disabled. */ }
+  function saveDraft(selection,source) {
+    draft={selection,custom:selection==='custom'?source:draft.custom};
+    try{sessionStorage.setItem(sessionKey,JSON.stringify(draft));}catch{ /* In-memory draft remains usable. */ }
+  }
+  function render(root,preset) {
     if(!root || typeof root.replaceChildren!=='function') return;
     mounts.get(root)?.();
     const shell=document.createElement('div');shell.className='nasm-lab';shell.innerHTML=markup;
@@ -1148,10 +2663,48 @@ window.CAMPUS_DATA = {"dependentExamples":["# NixOS\nnix-shell -p nasm binutils 
     const sourceNames=Object.entries(presets);
     for (const [key,ex] of sourceNames) choice.add(new Option(ex.title,key));
     choice.add(new Option('Քո կոդը','custom'));
-    const fmtPick=$('format'), stepBtn=$('step'), runBtn=$('run'), resetBtn=$('reset'), more=$('more'), status=$('status');
+    const fmtPick=$('format'), stepBtn=$('step'), runBtn=$('run'), playBtn=$('play'), resetBtn=$('reset'), more=$('more'), status=$('status');
+    const cpuView=window.CampusCPU?.mount($('cpu-slot'));
+    if(!cpuView){$('cpu-slot').hidden=true;shell.classList.add('nl-without-diagram');$('inspect').open=true;}
     const disposeCtrl=new AbortController(), signal=disposeCtrl.signal;
     const on=(elem,event,fn)=>elem.addEventListener(event,fn,{signal});
-    let program=null, st=state(), faultLine=null, expand=false, changed=false, frame=0, generation=0, running=false;
+    let program=null, st=state(), faultLine=null, expand=false, changed=false;
+    let frame=0, timer=0, generation=0, running=false, paced=false, lastTrace=null;
+    let shownOutput=null, shownWrites=0;
+    const consolePanel=$('console'), stdout=$('output-text'), stderr=$('error-text');
+    function decodeStream(parts){
+      const size=parts.reduce((total,part)=>total+part.length,0);
+      const bytes=new Uint8Array(size);
+      let offset=0;
+      for(const part of parts){
+        bytes.set(part,offset);
+        offset+=part.length;
+      }
+      return new TextDecoder('utf-8',{ignoreBOM:true}).decode(bytes);
+    }
+    function updateOutput(){
+      const chunks=st.output;
+      consolePanel.hidden=!chunks.length&&!program?.some(ins=>ins.op==='syscall');
+      if(shownOutput!==chunks||shownWrites!==chunks.length){
+        const stdoutChunks=[], stderrChunks=[];
+        for(const chunk of chunks){
+          const stream=chunk.fd===2?stderrChunks:stdoutChunks;
+          stream.push(chunk.bytes);
+        }
+        stdout.textContent=decodeStream(stdoutChunks);
+        stderr.textContent=decodeStream(stderrChunks);
+        $('stderr').hidden=stderrChunks.length===0;
+        shownOutput=chunks;shownWrites=chunks.length;
+      }
+      $('output-count').textContent=(st.outputBytes+st.outputDropped)+' բայթ';
+      const limit=$('output-limit');
+      limit.hidden=!st.outputDropped;
+      if(st.outputDropped)limit.textContent='Ելքի առաջին 64 ԿիԲ-ն է ցուցադրված։ Եվս '+st.outputDropped+' բայթ գրվել է։';
+    }
+    const termView=window.CampusInlineReference?.mount($('help-slot'),{editor:edit,currentMnemonic:()=>{
+      const pending=program&&!st.done?program[st.pc]:null;
+      return pending?.op||lastTrace?.op||'';
+    }});
     const regRows=new Map();
     NAMES.forEach(name=>{
       const el=document.createElement('div');el.className='nl-regrow';el.innerHTML='<span></span><code></code>';
@@ -1162,7 +2715,12 @@ window.CAMPUS_DATA = {"dependentExamples":["# NixOS\nnix-shell -p nasm binutils 
       const el=document.createElement('span');el.className='nl-flag';el.title=flagNames[name];
       el.innerHTML='<b></b><i></i>';el.firstElementChild.textContent=name;$('flags').append(el);flagEls.set(name,el);
     });
-    function cancel(){generation++;running=false;if(frame)cancelAnimationFrame(frame);frame=0;}
+    function cancel(){
+      generation++;running=false;paced=false;
+      if(frame)cancelAnimationFrame(frame);
+      if(timer)clearTimeout(timer);
+      frame=0;timer=0;
+    }
     function redrawLines() {
       const total=edit.value.split('\n').length;gutter.replaceChildren();
       const frag=document.createDocumentFragment();
@@ -1191,6 +2749,7 @@ window.CAMPUS_DATA = {"dependentExamples":["# NixOS\nnix-shell -p nasm binutils 
       align();
     }
     function update() {
+      updateOutput();
       const visible=new Set(['rax','rbx','rcx','rdx']);
       if(program)for(const ins of program)for(const a of ins.args)if(a.type==='reg')visible.add(a.base);
       if(program?.some(ins=>['push','pop','call','ret'].includes(ins.op)))visible.add('rsp');
@@ -1211,57 +2770,93 @@ window.CAMPUS_DATA = {"dependentExamples":["# NixOS\nnix-shell -p nasm binutils 
         stack.textContent='Ստեկի գագաթ • [RSP] = '+(v===undefined?'?':fmt(v,fmtPick.value));
       }
       stepBtn.disabled=runBtn.disabled=running||st.done||!!st.error;
+      playBtn.disabled=(running&&!paced)||st.done||!!st.error;
+      playBtn.setAttribute('aria-pressed',String(paced));
+      playBtn.textContent=paced?'Դադարեցնել':'Դանդաղ կատարել';
+      const next=program&&!st.done?program[st.pc]:null;
+      cpuView?.update({regs:{...st.regs},flags:{...st.flags},
+        next:next?{text:next.source,line:next.line+1}:null,last:lastTrace,step:st.steps,done:st.done,error:st.error});
       status.classList.toggle('nl-error',!!st.error);status.classList.toggle('nl-finished',st.done);
       let msg;
       if(st.error) msg=(faultLine!==null?'Տող '+(faultLine+1)+' · ':'')+st.error;
       else if(st.done)msg='Ավարտված · '+st.steps+' քայլ'+(st.note?' · '+st.note:'');
+      else if(paced&&next)msg='Դանդաղ կատարում · '+st.steps+' քայլ · Հաջորդը՝ տող '+(next.line+1);
       else if(running)msg='Կատարվում է · '+st.steps+' քայլ';
       else if(program)msg=(st.steps?'Կատարված քայլեր՝ '+st.steps:'Պատրաստ է')+' · Հաջորդը՝ տող '+(program[st.pc].line+1)+' · '+program[st.pc].op.toUpperCase();
       else msg=changed?'Կոդը խմբագրված է · Սկսիր առաջին քայլից։':'Պատրաստ է';
-      $('status-text').textContent=msg;align();
+      $('status-text').textContent=msg;align();termView?.sync?.();
     }
     function init(eager=true) {
-      cancel();st=state();program=null;faultLine=null;
-      if(eager)try{program=compile(edit.value);}catch(e){st.error=e.message;faultLine=e.line??null;}
+      cancel();st=state();program=null;faultLine=null;lastTrace=null;
+      if(eager)try{program=compile(edit.value);st.pc=program.entry;}catch(e){st.error=e.message;faultLine=e.line??null;}
       update();
     }
-    function perform(all) {
+    function executeOne() {
+      const trace=window.CampusTrace;
+      const ins=program[st.pc], before=trace?.snapshot(st);
+      try {step(st,program);}
+      catch(e){st.error=e.message;faultLine=ins?.line??null;return;}
+      lastTrace=trace?trace.describe(ins,before,st):null;
+    }
+    function perform(mode) {
       if(st.done||st.error||running)return;
       if(!program){init();if(st.error)return;}
-      if(!all){
-        try {step(st,program);}catch(e){st.error=e.message;faultLine=program[st.pc]?.line??null;}
-        update();scrollToLine();return;
+      if(mode==='step'){
+        executeOne();update();scrollToLine();return;
       }
-      running=true;update();const token=++generation;
+      running=true;paced=mode==='play';const token=++generation;
       function slice(){
-        if(token!==generation||!shell.isConnected){cancel();return;}
-        try {for(let i=0;i<300&&!st.done;i++) step(st,program);}
-        catch(e){st.error=e.message;faultLine=program[st.pc]?.line??null;}
-        if(st.done||st.error){running=false;frame=0;update();scrollToLine();}
-        else {update();frame=requestAnimationFrame(slice);}
+        if(token!==generation)return;
+        if(!shell.isConnected){cancel();return;}
+        const limit=paced?1:300;
+        for(let i=0;i<limit&&!st.done&&!st.error;i++)executeOne();
+        if(st.done||st.error){cancel();update();scrollToLine();return;}
+        update();
+        if(paced){scrollToLine();timer=setTimeout(slice,850);}
+        else frame=requestAnimationFrame(slice);
       }
       slice();
     }
-    function load(value) {
+    function load(value,resume=null) {
       changed=false;
       if(typeof value==='object' && value && typeof value.source==='string'){edit.value=value.source;choice.value='custom';}
       else if(typeof value==='string'&&Object.hasOwn(presets,value)){edit.value=presets[value].source;choice.value=value;}
       else if(typeof value==='string'){edit.value=value;choice.value='custom';}
       else{edit.value=presets.sum.source;choice.value='sum';}
-      edit.scrollTop=0;edit.scrollLeft=0;redrawLines();init();
+      saveDraft(choice.value,edit.value);
+      edit.scrollTop=0;edit.scrollLeft=0;redrawLines();
+      if(resume && resume.source===edit.value){
+        ({program,st,faultLine,expand,changed,lastTrace}=resume);
+        fmtPick.value=resume.format;$('inspect').open=resume.inspectOpen||!cpuView;
+        update();scrollToLine();
+      }else init();
     }
-    on(edit,'input',()=>{changed=true;choice.value='custom';redrawLines();init(false);});
+    on(edit,'input',()=>{changed=true;choice.value='custom';saveDraft('custom',edit.value);redrawLines();init(false);});
     on(edit,'scroll',align);
-    on(choice,'change',()=>{if(choice.value==='custom'){edit.focus();return;}load(choice.value);});
-    on(stepBtn,'click',()=>perform(false));on(runBtn,'click',()=>perform(true));
+    on($('help-slot'),'focusin',()=>{if(running){cancel();update();}});
+    on(choice,'change',()=>{
+      if(choice.value==='custom'){load({source:draft.custom??edit.value});edit.focus();}
+      else load(choice.value);
+    });
+    on(stepBtn,'click',()=>perform('step'));on(runBtn,'click',()=>perform('run'));
+    on(playBtn,'click',()=>{if(paced){cancel();update();}else perform('play');});
     on(resetBtn,'click',()=>{init();scrollToLine();});
     on(fmtPick,'change',update);on(more,'click',()=>{expand=!expand;update();});
     on(shell,'keydown',e=>{
-      if(e.key==='F10'||(e.key==='Enter'&&(e.ctrlKey||e.metaKey))){e.preventDefault();perform(e.key==='Enter');}
+      if(e.defaultPrevented||$('help-slot').contains(e.target))return;
+      if(e.key==='F10'||(e.key==='Enter'&&(e.ctrlKey||e.metaKey))){e.preventDefault();perform(e.key==='Enter'?'run':'step');}
     });
-    const cleanup=()=>{cancel();disposeCtrl.abort();mounts.delete(root);if(active===cleanup)active=null;};
+    let disposed=false;
+    const cleanup=()=>{
+      if(disposed)return;disposed=true;
+      cancel();suspended={source:edit.value,program,st,faultLine,expand,changed,lastTrace,format:fmtPick.value,inspectOpen:$('inspect').open};
+      disposeCtrl.abort();cpuView?.dispose();termView?.dispose();mounts.delete(root);if(active===cleanup)active=null;
+    };
     mounts.set(root,cleanup);active=cleanup;
-    load(preset);
+    if(preset===undefined){
+      const value=draft.selection==='custom'?{source:draft.custom??''}:draft.selection;
+      load(value,suspended);
+    }else load(preset);
     return {dispose:cleanup,load};
   }
   window.CampusLab={render,dispose:root=>root?mounts.get(root)?.():active?.()};
@@ -2547,8 +4142,10 @@ THE SOFTWARE.
         <div class="na-codewrap"><div class="na-nums" aria-hidden="true"><div></div></div>
           <textarea class="na-code" aria-label="Խմբագրել NASM կոդը" spellcheck="false" autocapitalize="off" autocorrect="off" wrap="off"></textarea></div>
         <div class="na-input-footer"><button type="button" class="na-build"><span aria-hidden="true">▶</span> Հավաքել</button>
+          <button type="button" class="na-visualize">Բացել CPU-ում →</button>
           <span class="na-shortcut"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span></div>
       </section>
+      <div class="na-reference"></div>
       <section class="na-output" aria-label="Հավաքման արդյունք">
         <div class="na-pane-title"><span>main.bin</span><span class="na-count">—</span></div>
         <div class="na-empty">Հավաքիր ծրագիրը՝ մեքենայական բայթերը տեսնելու համար։</div>
@@ -2567,8 +4164,9 @@ THE SOFTWARE.
     <p class="na-note">Արդյունքը հարթ երկուական ֆայլ է (<code>-f bin</code>)։ Ամեն տողը ցույց է տալիս մեկ բայթի շեղումը և նույն արժեքը երկու հաշվարկային համակարգերում։ Ընտրված <code>BITS</code>-ը սկզբնական ռեժիմն է․ կոդում գրված <code>BITS</code> հրահանգը փոխում է այն հաջորդ տողերի համար։</p>`;
   const instances = new WeakMap();
   let current=null;
+  let draft;
   const pageSize=16;
-  function render(root, preset) {
+  function render(root, preset, visualize) {
     if(!root||typeof root.replaceChildren!=='function')return;
     instances.get(root)?.();
     const host=document.createElement('div');host.className='nasm-assembler';host.innerHTML=template;root.replaceChildren(host);
@@ -2577,6 +4175,7 @@ THE SOFTWARE.
     const table=get('table'),build=get('build'),tbody=table.querySelector('tbody'),nums=get('nums').firstElementChild;
     const abort=new AbortController();
     const on=(el,event,handler)=>el.addEventListener(event,handler,{signal:abort.signal});
+    const reference=window.CampusInlineReference.mount(get('reference'),{editor:code});
     let buffer=null,page=0,ticket=0,busy=false;
     for(const [id,sample] of Object.entries(samples))picker.add(new Option(sample.label,id));
     picker.add(new Option('Քո կոդը','custom'));
@@ -2611,6 +4210,8 @@ THE SOFTWARE.
     }
     function changed() {
       ticket++;busy=false;build.disabled=false;host.removeAttribute('aria-busy');
+      get('visualize').disabled=mode.value!=='64'||!code.value.trim()||typeof visualize!=='function';
+      get('visualize').title=mode.value==='64'?'Քո կոդը բացել քայլային սիմուլյատորում':'Քայլային սիմուլյատորն աշխատում է 64-բիթանոց ռեժիմում։';
       clearOutput('Կոդը կամ ռեժիմը փոխվել է։ Հավաքիր ծրագիրը՝ նոր բայթերը տեսնելու համար։');
       note('Պատրաստ է հավաքման։');lineNumbers();
     }
@@ -2618,7 +4219,7 @@ THE SOFTWARE.
       const sample=typeof p==='string'?samples[p]:p;
       if(!sample||typeof sample.source!=='string')return;
       picker.value=typeof p==='string'?p:'custom';mode.value=[16,32,64].includes(Number(sample.bits))?String(sample.bits):'64';
-      code.value=sample.source;code.scrollTop=0;code.scrollLeft=0;changed();
+      code.value=sample.source;code.scrollTop=0;code.scrollLeft=0;changed();reference.sync?.();
     }
     async function assemble() {
       if(busy)return;
@@ -2652,17 +4253,20 @@ THE SOFTWARE.
       const link=document.createElement('a');link.href=url;link.download='main.bin';link.click();
       setTimeout(()=>URL.revokeObjectURL(url),5000);
     }
-    on(code,'input',()=>{picker.value='custom';changed();});on(code,'scroll',lineNumbers);
-    on(mode,'change',changed);
-    on(picker,'change',()=>{if(picker.value==='custom'){code.focus();return;}load(picker.value);});
+    function remember(){draft={source:code.value,bits:Number(mode.value),selection:picker.value};}
+    on(code,'input',()=>{picker.value='custom';remember();changed();});on(code,'scroll',lineNumbers);
+    on(mode,'change',()=>{remember();changed();});
+    on(picker,'change',()=>{if(picker.value==='custom'){remember();code.focus();return;}load(picker.value);remember();});
+    on(get('visualize'),'click',()=>{remember();visualize(code.value);});
     on(build,'click',assemble);on(get('save'),'click',save);
     on(get('prev'),'click',()=>{if(buffer&&page>0){page--;updateTable();}});
     on(get('next'),'click',()=>{if(buffer&&(page+1)*pageSize<buffer.length){page++;updateTable();}});
-    on(host,'keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();assemble();}});
+    on(host,'keydown',e=>{if(!e.defaultPrevented&&!get('reference').contains(e.target)&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();assemble();}});
     if(/Mac|iPad|iPhone/.test(navigator.platform))get('shortcut').firstElementChild.textContent='⌘';
-    const cleanup=()=>{ticket++;abort.abort();instances.delete(root);if(current===cleanup)current=null;};
+    const cleanup=()=>{ticket++;abort.abort();reference.dispose();instances.delete(root);if(current===cleanup)current=null;};
     instances.set(root,cleanup);current=cleanup;
-    load(preset||'integers');if(typeof window.NasmAssembler?.assemble==='function')assemble();
+    load(preset||draft||'integers');if(!preset&&draft)picker.value=draft.selection;
+    if(typeof window.NasmAssembler?.assemble==='function')assemble();
     return {load,dispose:cleanup};
   }
   window.CampusAssembler={render,dispose:root=>root?instances.get(root)?.():current?.()};
@@ -2805,7 +4409,7 @@ THE SOFTWARE.
     const check=add(article,'details',null,'reveal');add(check,'summary','Ինքնաստուգում · '+active.question);add(check,'p',active.answer);
     if(active.sources?.length){const row=add(article,'div',null,'source-row');for(const s of active.sources){const url=typeof s==='string'?s:s.url;if(/^https:\/\//.test(url))anchor(row,typeof s==='string'?new URL(url).hostname:s.title||new URL(url).hostname,url)}}
     const toolLinks=add(article,'div',null,'source-row');
-    const toolByLesson={'bit-patterns':['registers','Բացել ռեգիստրների քարտեզը'],'register-views':['lab/bits','Փորձել սիմուլյատորում'],'addressing':['tools','Հաշվել հասցեն'],'mul-div':['lab/division','Բացել բաժանման օրինակը'],'branches':['lab/signed','Փորձել համեմատությունը'],'stack':['lab/stack','Հետևել CALL-ին և RET-ին']};
+    const toolByLesson={'hello':['lab/hello','Փորձել Barev! օրինակը լաբորատորիայում'],'bit-patterns':['registers','Բացել ռեգիստրների քարտեզը'],'register-views':['lab/bits','Փորձել սիմուլյատորում'],'addressing':['tools','Հաշվել հասցեն'],'mul-div':['lab/division','Բացել բաժանման օրինակը'],'branches':['lab/signed','Փորձել համեմատությունը'],'stack':['lab/stack','Հետևել CALL-ին և RET-ին']};
     if(toolByLesson[active.id]){const [dest,label]=toolByLesson[active.id];anchor(toolLinks,label+' →',dest,'textlink')}
     const paging=add(article,'div',null,'paging');
     const i=lessons.indexOf(active);
@@ -2899,6 +4503,11 @@ THE SOFTWARE.
   }
   function parts(){try{return location.hash.replace(/^#\/?/,'').split('/').map(decodeURIComponent)}catch{return []}}
   let activeRoute='';
+  let labFromAssembler;
+  function visualize(source){
+    labFromAssembler={source};
+    location.hash='/lab';
+  }
   function route(scroll=true) {
     if(activeRoute==='lab')window.CampusLab?.dispose?.();
     if(activeRoute==='assemble')window.CampusAssembler?.dispose?.();
@@ -2918,7 +4527,14 @@ THE SOFTWARE.
       else if(activeRoute==='lab'||activeRoute==='assemble'){
         head(p,activeRoute==='lab'?'Քայլային լաբորատորիա':'NASM ասեմբլեր',activeRoute==='lab'?'Խմբագրիր օրինակը և հրաման առ հրաման հետևիր ռեգիստրներին ու դրոշներին։':'Հավաքիր կոդը NASM 3.02-ով և ուսումնասիրիր ստացված մեքենայական բայթերը։');
         const labs=add(p,'nav',null,'section-tabs');anchor(labs,'Քայլային սիմուլյատոր','lab',activeRoute==='lab'?'sel':'');anchor(labs,'NASM 3.02 · մեքենայական կոդ','assemble',activeRoute==='assemble'?'sel':'');
-        const target=add(p,'div');if(activeRoute==='lab')window.CampusLab.render(target,arg||undefined);else window.CampusAssembler.render(target,['16','32','64'].includes(arg)&&more?{bits:Number(arg),source:more}:undefined);
+        const target=add(p,'div');
+        if(activeRoute==='lab'){
+          window.CampusLab.render(target,labFromAssembler||(arg||undefined));
+          labFromAssembler=undefined;
+        }else{
+          const preset=['16','32','64'].includes(arg)&&more?{bits:Number(arg),source:more}:undefined;
+          window.CampusAssembler.render(target,preset,visualize);
+        }
       }
       else if(activeRoute==='registers')window.CampusRegisters.render(p.appendChild($('div')));
       else if(activeRoute==='reference'||activeRoute==='directives'){const n=add(p,'div');window.CampusCatalog.render(n,{kind:activeRoute==='directives'?'directives':'instructions',name:arg==='search'?'':arg,q:arg==='search'?more:'',onSelect:({name,kind})=>{const path=kind==='directives'?'directives':'reference';activeRoute=path;document.title=name+' · NASM Atlas';p.querySelector('.crumb span:last-child').textContent=routes[path];try{history.replaceState(null,'','#/'+path+'/'+enc(name))}catch{}}})}

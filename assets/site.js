@@ -133,7 +133,7 @@
     const check=add(article,'details',null,'reveal');add(check,'summary','Ինքնաստուգում · '+active.question);add(check,'p',active.answer);
     if(active.sources?.length){const row=add(article,'div',null,'source-row');for(const s of active.sources){const url=typeof s==='string'?s:s.url;if(/^https:\/\//.test(url))anchor(row,typeof s==='string'?new URL(url).hostname:s.title||new URL(url).hostname,url)}}
     const toolLinks=add(article,'div',null,'source-row');
-    const toolByLesson={'bit-patterns':['registers','Բացել ռեգիստրների քարտեզը'],'register-views':['lab/bits','Փորձել սիմուլյատորում'],'addressing':['tools','Հաշվել հասցեն'],'mul-div':['lab/division','Բացել բաժանման օրինակը'],'branches':['lab/signed','Փորձել համեմատությունը'],'stack':['lab/stack','Հետևել CALL-ին և RET-ին']};
+    const toolByLesson={'hello':['lab/hello','Փորձել Barev! օրինակը լաբորատորիայում'],'bit-patterns':['registers','Բացել ռեգիստրների քարտեզը'],'register-views':['lab/bits','Փորձել սիմուլյատորում'],'addressing':['tools','Հաշվել հասցեն'],'mul-div':['lab/division','Բացել բաժանման օրինակը'],'branches':['lab/signed','Փորձել համեմատությունը'],'stack':['lab/stack','Հետևել CALL-ին և RET-ին']};
     if(toolByLesson[active.id]){const [dest,label]=toolByLesson[active.id];anchor(toolLinks,label+' →',dest,'textlink')}
     const paging=add(article,'div',null,'paging');
     const i=lessons.indexOf(active);
@@ -227,6 +227,11 @@
   }
   function parts(){try{return location.hash.replace(/^#\/?/,'').split('/').map(decodeURIComponent)}catch{return []}}
   let activeRoute='';
+  let labFromAssembler;
+  function visualize(source){
+    labFromAssembler={source};
+    location.hash='/lab';
+  }
   function route(scroll=true) {
     if(activeRoute==='lab')window.CampusLab?.dispose?.();
     if(activeRoute==='assemble')window.CampusAssembler?.dispose?.();
@@ -246,7 +251,14 @@
       else if(activeRoute==='lab'||activeRoute==='assemble'){
         head(p,activeRoute==='lab'?'Քայլային լաբորատորիա':'NASM ասեմբլեր',activeRoute==='lab'?'Խմբագրիր օրինակը և հրաման առ հրաման հետևիր ռեգիստրներին ու դրոշներին։':'Հավաքիր կոդը NASM 3.02-ով և ուսումնասիրիր ստացված մեքենայական բայթերը։');
         const labs=add(p,'nav',null,'section-tabs');anchor(labs,'Քայլային սիմուլյատոր','lab',activeRoute==='lab'?'sel':'');anchor(labs,'NASM 3.02 · մեքենայական կոդ','assemble',activeRoute==='assemble'?'sel':'');
-        const target=add(p,'div');if(activeRoute==='lab')window.CampusLab.render(target,arg||undefined);else window.CampusAssembler.render(target,['16','32','64'].includes(arg)&&more?{bits:Number(arg),source:more}:undefined);
+        const target=add(p,'div');
+        if(activeRoute==='lab'){
+          window.CampusLab.render(target,labFromAssembler||(arg||undefined));
+          labFromAssembler=undefined;
+        }else{
+          const preset=['16','32','64'].includes(arg)&&more?{bits:Number(arg),source:more}:undefined;
+          window.CampusAssembler.render(target,preset,visualize);
+        }
       }
       else if(activeRoute==='registers')window.CampusRegisters.render(p.appendChild($('div')));
       else if(activeRoute==='reference'||activeRoute==='directives'){const n=add(p,'div');window.CampusCatalog.render(n,{kind:activeRoute==='directives'?'directives':'instructions',name:arg==='search'?'':arg,q:arg==='search'?more:'',onSelect:({name,kind})=>{const path=kind==='directives'?'directives':'reference';activeRoute=path;document.title=name+' · NASM Atlas';p.querySelector('.crumb span:last-child').textContent=routes[path];try{history.replaceState(null,'','#/'+path+'/'+enc(name))}catch{}}})}

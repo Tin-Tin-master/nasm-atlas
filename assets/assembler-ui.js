@@ -21,8 +21,10 @@
         <div class="na-codewrap"><div class="na-nums" aria-hidden="true"><div></div></div>
           <textarea class="na-code" aria-label="Խմբագրել NASM կոդը" spellcheck="false" autocapitalize="off" autocorrect="off" wrap="off"></textarea></div>
         <div class="na-input-footer"><button type="button" class="na-build"><span aria-hidden="true">▶</span> Հավաքել</button>
+          <button type="button" class="na-visualize">Բացել CPU-ում →</button>
           <span class="na-shortcut"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span></div>
       </section>
+      <div class="na-reference"></div>
       <section class="na-output" aria-label="Հավաքման արդյունք">
         <div class="na-pane-title"><span>main.bin</span><span class="na-count">—</span></div>
         <div class="na-empty">Հավաքիր ծրագիրը՝ մեքենայական բայթերը տեսնելու համար։</div>
@@ -41,8 +43,9 @@
     <p class="na-note">Արդյունքը հարթ երկուական ֆայլ է (<code>-f bin</code>)։ Ամեն տողը ցույց է տալիս մեկ բայթի շեղումը և նույն արժեքը երկու հաշվարկային համակարգերում։ Ընտրված <code>BITS</code>-ը սկզբնական ռեժիմն է․ կոդում գրված <code>BITS</code> հրահանգը փոխում է այն հաջորդ տողերի համար։</p>`;
   const instances = new WeakMap();
   let current=null;
+  let draft;
   const pageSize=16;
-  function render(root, preset) {
+  function render(root, preset, visualize) {
     if(!root||typeof root.replaceChildren!=='function')return;
     instances.get(root)?.();
     const host=document.createElement('div');host.className='nasm-assembler';host.innerHTML=template;root.replaceChildren(host);
@@ -51,6 +54,7 @@
     const table=get('table'),build=get('build'),tbody=table.querySelector('tbody'),nums=get('nums').firstElementChild;
     const abort=new AbortController();
     const on=(el,event,handler)=>el.addEventListener(event,handler,{signal:abort.signal});
+    const reference=window.CampusInlineReference.mount(get('reference'),{editor:code});
     let buffer=null,page=0,ticket=0,busy=false;
     for(const [id,sample] of Object.entries(samples))picker.add(new Option(sample.label,id));
     picker.add(new Option('Քո կոդը','custom'));
@@ -85,6 +89,8 @@
     }
     function changed() {
       ticket++;busy=false;build.disabled=false;host.removeAttribute('aria-busy');
+      get('visualize').disabled=mode.value!=='64'||!code.value.trim()||typeof visualize!=='function';
+      get('visualize').title=mode.value==='64'?'Քո կոդը բացել քայլային սիմուլյատորում':'Քայլային սիմուլյատորն աշխատում է 64-բիթանոց ռեժիմում։';
       clearOutput('Կոդը կամ ռեժիմը փոխվել է։ Հավաքիր ծրագիրը՝ նոր բայթերը տեսնելու համար։');
       note('Պատրաստ է հավաքման։');lineNumbers();
     }
@@ -92,7 +98,7 @@
       const sample=typeof p==='string'?samples[p]:p;
       if(!sample||typeof sample.source!=='string')return;
       picker.value=typeof p==='string'?p:'custom';mode.value=[16,32,64].includes(Number(sample.bits))?String(sample.bits):'64';
-      code.value=sample.source;code.scrollTop=0;code.scrollLeft=0;changed();
+      code.value=sample.source;code.scrollTop=0;code.scrollLeft=0;changed();reference.sync?.();
     }
     async function assemble() {
       if(busy)return;
@@ -126,17 +132,20 @@
       const link=document.createElement('a');link.href=url;link.download='main.bin';link.click();
       setTimeout(()=>URL.revokeObjectURL(url),5000);
     }
-    on(code,'input',()=>{picker.value='custom';changed();});on(code,'scroll',lineNumbers);
-    on(mode,'change',changed);
-    on(picker,'change',()=>{if(picker.value==='custom'){code.focus();return;}load(picker.value);});
+    function remember(){draft={source:code.value,bits:Number(mode.value),selection:picker.value};}
+    on(code,'input',()=>{picker.value='custom';remember();changed();});on(code,'scroll',lineNumbers);
+    on(mode,'change',()=>{remember();changed();});
+    on(picker,'change',()=>{if(picker.value==='custom'){remember();code.focus();return;}load(picker.value);remember();});
+    on(get('visualize'),'click',()=>{remember();visualize(code.value);});
     on(build,'click',assemble);on(get('save'),'click',save);
     on(get('prev'),'click',()=>{if(buffer&&page>0){page--;updateTable();}});
     on(get('next'),'click',()=>{if(buffer&&(page+1)*pageSize<buffer.length){page++;updateTable();}});
-    on(host,'keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();assemble();}});
+    on(host,'keydown',e=>{if(!e.defaultPrevented&&!get('reference').contains(e.target)&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();assemble();}});
     if(/Mac|iPad|iPhone/.test(navigator.platform))get('shortcut').firstElementChild.textContent='⌘';
-    const cleanup=()=>{ticket++;abort.abort();instances.delete(root);if(current===cleanup)current=null;};
+    const cleanup=()=>{ticket++;abort.abort();reference.dispose();instances.delete(root);if(current===cleanup)current=null;};
     instances.set(root,cleanup);current=cleanup;
-    load(preset||'integers');if(typeof window.NasmAssembler?.assemble==='function')assemble();
+    load(preset||draft||'integers');if(!preset&&draft)picker.value=draft.selection;
+    if(typeof window.NasmAssembler?.assemble==='function')assemble();
     return {load,dispose:cleanup};
   }
   window.CampusAssembler={render,dispose:root=>root?instances.get(root)?.():current?.()};
